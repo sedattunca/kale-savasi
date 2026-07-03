@@ -9,16 +9,17 @@
 <style>
   :root{
     --bronze:#8a6d3b; --bronze-l:#c9a35c;
-    --ink:#f3ead2; --dim:#c9bfa4; --blue:#2f6fe0; --red:#e03a2f; --gold:#ffd23e;
+    --ink:#f3ead2; --dim:#c9bfa4; --blue:#2f6fe0; --red:#e03a2f; --gold:#ffd23e; --mana:#b06ef5;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{background:#0e1420;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden;user-select:none}
   h1{font-family:'Cinzel',serif;font-weight:900;letter-spacing:.06em}
-  .screen{display:none;flex-direction:column;align-items:center;gap:12px;height:100%;padding:18px;text-align:center;width:100%;max-width:640px;overflow-y:auto}
+  .screen{display:none;flex-direction:column;align-items:center;gap:12px;height:100%;padding:18px;text-align:center;width:100%;max-width:680px;overflow-y:auto}
   .screen.on{display:flex}
   .screen h1{font-size:clamp(24px,6vw,36px);color:var(--gold);margin-top:6px}
   .screen p{color:var(--dim);font-size:13px;line-height:1.5}
+  .ver{font-size:11px;color:var(--dim)}
   .bigBtn{background:linear-gradient(#43331f,#322514);border:2px solid var(--bronze);border-radius:14px;padding:16px;width:100%;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;transition:border-color .12s}
   .bigBtn:hover{border-color:var(--gold)}
   .goldBtn{background:var(--gold);color:#1b1408;border:none;border-radius:12px;padding:14px 40px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Cinzel',serif}
@@ -31,6 +32,7 @@
   .scard.sel{border-color:var(--gold);background:linear-gradient(#5a4526,#43331f);box-shadow:0 0 8px rgba(255,210,62,.35)}
   .scard b{font-size:14px;display:flex;justify-content:space-between}
   .scard b .c{color:var(--gold)}
+  .scard b .cm{color:var(--mana)}
   .scard small{color:var(--dim);font-size:11px;line-height:1.35;display:block;margin-top:3px}
   #pickInfo{font-size:13px;color:var(--gold)}
   #roomLink{background:#1b2233;border:2px solid var(--bronze);border-radius:10px;padding:12px;font-size:13px;word-break:break-all;width:100%;color:var(--gold)}
@@ -55,11 +57,15 @@
   .card:active{transform:scale(.92)}
   .card .em{font-size:23px;line-height:1.1}
   .card .cost{font-size:10px;color:var(--gold);font-weight:700}
+  .card .cost.mn{color:var(--mana)}
   .card.dis{opacity:.4;pointer-events:none}
   .card.spec{border-color:#7a5aa0}
-  #energyRow{display:flex;gap:3px;position:absolute;top:-14px;left:0;right:0;padding:0 2px}
-  #energyRow .pip{flex:1;height:7px;border-radius:4px;background:#1b1207;border:1px solid #4a3a24}
+  #energyRow,#manaRow{display:flex;gap:3px;position:absolute;left:0;right:0;padding:0 2px}
+  #energyRow{top:-14px}
+  #manaRow{top:-26px}
+  .pip{flex:1;height:7px;border-radius:4px;background:#1b1207;border:1px solid #4a3a24}
   #energyRow .pip.on{background:var(--gold);border-color:var(--gold)}
+  #manaRow .pip.on{background:var(--mana);border-color:var(--mana)}
   #deckWrap{position:relative}
   #spacer{flex:1}
   #arrows{display:flex;gap:12px}
@@ -74,18 +80,39 @@
 
 <div class="screen on" id="menu">
   <h1>KALE SAVAŞI</h1>
+  <p class="ver">v0.7</p>
   <p>3 hatlı savaş alanı · çöp adam ordusu · deste kur, kaleyi yık</p>
-  <button class="bigBtn" onclick="setMode('ai')">🤖 Bilgisayara Karşı</button>
+  <button class="bigBtn" onclick="show('diff')">🤖 Bilgisayara Karşı</button>
   <button class="bigBtn" onclick="setMode('host')">🔗 Oda Kur — Arkadaşınla Oyna</button>
-  <p style="font-size:11px">Arkadaşın sana atılan oda linkiyle katılır. Online mod için dosyanın bir web adresinde barınması gerekir (Netlify/GitHub Pages).</p>
+  <button class="bigBtn" onclick="show('story')">📖 Hikaye Modu</button>
+</div>
+
+<div class="screen" id="diff">
+  <h1>ZORLUK SEÇ</h1>
+  <button class="bigBtn" onclick="setDiff('cokkolay')">🍼 Çok Kolay</button>
+  <button class="bigBtn" onclick="setDiff('kolay')">🙂 Kolay</button>
+  <button class="bigBtn" onclick="setDiff('orta')">⚔️ Orta</button>
+  <button class="bigBtn" onclick="setDiff('zor')">🔥 Zor</button>
+  <button class="bigBtn" onclick="setDiff('cokzor')">💀 Çok Zor</button>
+  <button class="bigBtn" onclick="show('menu')">← Geri</button>
+</div>
+
+<div class="screen" id="story">
+  <h1>HİKAYE MODU</h1>
+  <p style="font-size:16px">🏗️ Yakında...<br><br>Krallıkların hikayesi yazılıyor.</p>
+  <button class="bigBtn" onclick="show('menu')">← Geri</button>
 </div>
 
 <div class="screen" id="select">
   <h1>DESTENİ KUR</h1>
-  <p>5 temel asker sabit: ⚔️ Kılıçlı · 🏹 Okçu · 🔱 Mızraklı · 🐎 Süvari · 🛡️ Tank<br>Havuzdan <b>2 özel asker</b> seç.</p>
-  <div id="pickInfo">Seçilen: 0 / 2</div>
+  <p><b>5 temel birim</b> (⚡ enerji) ve <b>2 özel birim</b> (🔮 mana) seç.<br>
+  Mana, ⚡ ile bastığın askerlerin ölümünden gelir: harcanan enerjinin yarısı.</p>
+  <div id="pickInfo">Temel: 0/5 · Özel: 0/2</div>
+  <div class="npool"><h3>Temel Birimler (5 seç)</h3><div class="pool" id="baseWrap"></div></div>
+  <div class="npool"><h3>Özel Birimler (2 seç)</h3></div>
   <div id="poolWrap"></div>
   <button class="goldBtn" id="startBtn" disabled>SAVAŞA BAŞLA</button>
+  <button class="bigBtn" onclick="show('menu')">← Geri</button>
 </div>
 
 <div class="screen" id="wait">
@@ -94,6 +121,7 @@
   <div id="roomLink">bağlanılıyor...</div>
   <button class="goldBtn" onclick="copyLink()">Linki Kopyala</button>
   <p id="waitStatus">Rakip bekleniyor... ⏳</p>
+  <button class="bigBtn" onclick="cancelRoom()">← Geri</button>
 </div>
 
 <div id="game">
@@ -107,6 +135,7 @@
   </div>
   <div id="bottom">
     <div id="deckWrap">
+      <div id="manaRow"></div>
       <div id="energyRow"></div>
       <div id="deck"></div>
     </div>
@@ -126,61 +155,82 @@
 
 <script>
 // ================= BİRİMLER =================
-// arm = zırh. Vurulan hasar = saldırı − hedef zırhı (min 1)
-// cav = süvari sınıfı, anti = süvarilere 2x hasar
-const BASE_UNITS = [
-  {key:'kilic',   name:'Kılıçlı', em:'⚔️', cost:2, hp:60,  dmg:10, arm:2, spd:44, rng:24,  cd:0.8},
-  {key:'okcu',    name:'Okçu',    em:'🏹', cost:3, hp:40,  dmg:6,  arm:0, spd:26, rng:280, cd:0.9},
-  {key:'mizrakli',name:'Mızraklı',em:'🔱', cost:3, hp:70,  dmg:9,  arm:1, spd:40, rng:30,  cd:0.9, anti:true},
-  {key:'suvari',  name:'Süvari',  em:'🐎', cost:4, hp:100, dmg:12, arm:2, spd:70, rng:26,  cd:0.9, cav:true},
-  {key:'tank',    name:'Tank',    em:'🛡️', cost:5, hp:220, dmg:12, arm:4, spd:24, rng:26,  cd:1.0},
+// arm = zırh (düz çıkarma, min 1) · res: 'en'=⚡ enerji, 'mana'=🔮 mana
+// cav = süvari, anti = süvarilere 2x, shield = kalkanlı, antiShield = kalkanlıya %25 fazla
+const BASE_POOL = [
+  {key:'kilic',   name:'Kılıçlı', em:'⚔️', res:'en',   cost:2, hp:60,  dmg:10, arm:3, spd:44, rng:24,  cd:1.0,
+    desc:'Yüksek zırhlı temel piyade. Mızraklıyı 1v1 yener.'},
+  {key:'okcu',    name:'Okçu',    em:'🏹', res:'en',   cost:2, hp:40,  dmg:7,  arm:0, spd:26, rng:280, cd:0.9,
+    desc:'Uzun menzil. Az zırhlıları eritir.'},
+  {key:'mizrakli',name:'Mızraklı',em:'🔱', res:'en',   cost:2, hp:60,  dmg:10, arm:1, spd:40, rng:30,  cd:1.0, anti:true,
+    desc:'Süvarilere 2x hasar. Zırhı az, oka dayanıksız.'},
+  {key:'suvari',  name:'Süvari',  em:'🐎', res:'en',   cost:4, hp:100, dmg:13, arm:3, spd:70, rng:26,  cd:1.0, cav:true,
+    desc:'Hızlı vurucu. 1v1 kılıçlıyı ezer, mızrağa dikkat.'},
+  {key:'tank',    name:'Tank',    em:'🛡️', res:'en',   cost:5, hp:220, dmg:7.5,arm:4, spd:24, rng:26,  cd:1.0, shield:true,
+    desc:'Kalkanlı yürüyen duvar. Gürz onun kabusu.'},
+  {key:'gurzlu',  name:'Gürzlü',  em:'🔨', res:'en',   cost:5, hp:130, dmg:32, arm:2, spd:40, rng:34,  cd:2.0, antiShield:true,
+    desc:'Yavaş ama ezici tek vuruş. Kalkanlılara +%25.'},
+  {key:'buyucu',  name:'Büyücü',  em:'🪄', res:'en',   cost:5, hp:50,  dmg:20, arm:0, spd:24, rng:280, cd:1.0, aoe:45,
+    desc:'Vurduğu yere alan hasarı. Kalabalık ezici.'},
 ];
 const SPECIALS = [
-  {key:'yeniceri', nation:'Osmanlı 🌙',   name:'Yeniçeri',   em:'🌙', cost:6, hp:130, dmg:20, arm:3, spd:46, rng:26,  cd:0.7,
+  {key:'yeniceri', nation:'Osmanlı 🌙',   name:'Yeniçeri',   em:'🌙', res:'mana', cost:6, hp:130, dmg:20, arm:3, spd:46, rng:26,  cd:0.7,
     desc:'Elit piyade. Yüksek can, hasar ve zırh.'},
-  {key:'humbaraci',nation:'Osmanlı 🌙',   name:'Humbaracı',  em:'💣', cost:7, hp:70,  dmg:32, arm:0, spd:22, rng:200, cd:2.2,
+  {key:'humbaraci',nation:'Osmanlı 🌙',   name:'Humbaracı',  em:'💣', res:'mana', cost:7, hp:70,  dmg:32, arm:0, spd:22, rng:200, cd:2.2,
     desc:'Yavaş ama tek vuruşu zırh bile durduramaz.'},
-  {key:'berserker',nation:'Viking 🪓',    name:'Berserker',  em:'🪓', cost:6, hp:110, dmg:16, arm:1, spd:72, rng:24,  cd:0.6, rage:true,
+  {key:'berserker',nation:'Viking 🪓',    name:'Berserker',  em:'🪓', res:'mana', cost:6, hp:110, dmg:16, arm:1, spd:72, rng:24,  cd:0.6, rage:true,
     desc:'Canı azaldıkça hasarı 2 katına kadar artar.'},
-  {key:'yagmaci',  nation:'Viking 🪓',    name:'Yağmacı',    em:'⛵', cost:6, hp:85,  dmg:12, arm:1, spd:85, rng:24,  cd:0.8, siege:2,
+  {key:'yagmaci',  nation:'Viking 🪓',    name:'Yağmacı',    em:'⛵', res:'mana', cost:6, hp:85,  dmg:12, arm:1, spd:85, rng:24,  cd:0.8, siege:2,
     desc:'Çok hızlı. Kaleye 2x hasar vurur.'},
-  {key:'uzunyayci',nation:'Britanya 🎯',  name:'Uzun Yaycı', em:'🎯', cost:6, hp:55,  dmg:8,  arm:0, spd:22, rng:440, cd:0.7,
-    desc:'Devasa menzil, kale okçusunun bile dışından vurur.'},
-  {key:'sovalye',  nation:'Britanya 🎯',  name:'Şövalye',    em:'🐴', cost:7, hp:190, dmg:18, arm:4, spd:55, rng:26,  cd:0.9, cav:true,
+  {key:'uzunyayci',nation:'Britanya 🎯',  name:'Uzun Yaycı', em:'🎯', res:'mana', cost:6, hp:55,  dmg:8,  arm:0, spd:22, rng:440, cd:0.7,
+    desc:'Devasa menzil, sahanın yarısından vurur.'},
+  {key:'sovalye',  nation:'Britanya 🎯',  name:'Şövalye',    em:'🐴', res:'mana', cost:7, hp:190, dmg:18, arm:4, spd:55, rng:26,  cd:0.9, cav:true,
     desc:'Zırhlı ağır süvari. Mızrağa dikkat!'},
-  {key:'monk',     nation:'Hindistan 🐘', name:'Monk',       em:'🧘', cost:6, hp:95,  dmg:6,  arm:0, spd:28, rng:120, cd:1.0, heal:14,
+  {key:'monk',     nation:'Hindistan 🐘', name:'Monk',       em:'🧘', res:'mana', cost:6, hp:95,  dmg:6,  arm:0, spd:28, rng:120, cd:1.0, heal:14,
     desc:'Yakınındaki yaralı dostları iyileştirir.'},
-  {key:'fil',      nation:'Hindistan 🐘', name:'Savaş Fili', em:'🐘', cost:8, hp:420, dmg:16, arm:4, spd:18, rng:28,  cd:1.2,
+  {key:'fil',      nation:'Hindistan 🐘', name:'Savaş Fili', em:'🐘', res:'mana', cost:8, hp:420, dmg:16, arm:4, spd:18, rng:28,  cd:1.2,
     desc:'Yürüyen kale. Devasa can ve zırh.'},
-  {key:'suikastci',nation:'Japonya 🥷',   name:'Suikastçı',  em:'🥷', cost:5, hp:65,  dmg:14, arm:0, spd:90, rng:24,  cd:0.6, assassin:true,
-    desc:'Ön safı umursamaz — düşman okçu ve destekçilere dalar.'},
-  {key:'samuray',  nation:'Japonya 🥷',   name:'Samuray',    em:'⚔️', cost:7, hp:150, dmg:22, arm:2, spd:50, rng:26,  cd:0.8,
+  {key:'suikastci',nation:'Japonya 🥷',   name:'Suikastçı',  em:'🥷', res:'mana', cost:8, hp:65,  dmg:14, arm:0, spd:90, rng:24,  cd:0.45, stealth:true,
+    desc:'İlk vuruşuna dek gizli (vurulamaz). İlk vuruşta hedefin arkasına sıçrar.'},
+  {key:'samuray',  nation:'Japonya 🥷',   name:'Samuray',    em:'⚔️', res:'mana', cost:7, hp:150, dmg:22, arm:2, spd:50, rng:26,  cd:0.8,
     desc:'Düellocu. Tek hedefe çok yüksek hasar.'},
 ];
-const ALL_KEYS={};[...BASE_UNITS,...SPECIALS].forEach(u=>ALL_KEYS[u.key]=u);
-const SWING=0.32;   // saldırı animasyon süresi
+const ALL_KEYS={};[...BASE_POOL,...SPECIALS].forEach(u=>ALL_KEYS[u.key]=u);
+const SWING=0.32;
 
 // ================= SABİTLER =================
 const W=1020, H=480, HORIZON=170;
 const LANES=[225,315,405], LANE_H=90;
 const WALL=132, EDGE_P=WALL, EDGE_E=W-WALL;
 const SPAWN_P=WALL+20, SPAWN_E=W-WALL-20;
-const CASTLE_HP=500, MAX_EN=10, EN_REGEN=0.65, TIME_LIMIT=180;
-const TOWER={dmg:4, rng:460, cd:0.8};   // sadece kaleyi döven birimlere ateş eder
+const CASTLE_HP=500, CASTLE_ARM=3;                 // kale zırhı: okçu kaleye az vurur
+const MAX_EN=10, MAX_MANA=10, EN_REGEN=0.65, TIME_LIMIT=180;
+const TOWER={dmg:4, rng:65, cd:0.8};               // kule okçusu: kale önü kısa menzil (2.5 piyade menzili)
+const DIFFS={
+  cokkolay:{name:'Çok Kolay',t:[2.6,4.2],regen:0.6, smart:0.30},
+  kolay:   {name:'Kolay',    t:[1.8,3.0],regen:0.8, smart:0.45},
+  orta:    {name:'Orta',     t:[1.2,2.4],regen:1.0, smart:0.60},
+  zor:     {name:'Zor',      t:[0.9,1.7],regen:1.15,smart:0.75},
+  cokzor:  {name:'Çok Zor',  t:[0.7,1.3],regen:1.3, smart:0.90},
+};
 
 // ================= DURUM =================
-let MODE='ai', mySide=1;
+let MODE='ai', mySide=1, DIFF=DIFFS.orta;
 let peer=null, conn=null, roomId=null;
 let deckP=[], deckE=[];
-let myPicks=[], enemyPicks=[];
+let myBase=[], myPicks=[], enemyPicks=[];
 let units=[], projectiles=[], fx=[];
 let hpP=CASTLE_HP, hpE=CASTLE_HP, dmgP=0, dmgE=0;
-let enP=4, enE=4;
+let enP=4, enE=4, mnP=0, mnE=0;
 let selLane=1, timeLeft=TIME_LIMIT, over=false, last=0, elapsed=0;
-let aiTimer=1.5, towerCdP=0, towerCdE=0, netAcc=0;
+let aiTimer=1.5, towerCdP=0, towerCdE=0, twAnimP=0, twAnimE=0, netAcc=0;
 
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 cv.width=W; cv.height=H;
+// arka plan önbelleği: sabit sahne (gökyüzü/deniz/yollar/kaleler) tek sefer çizilir
+const bgCv=document.createElement('canvas');bgCv.width=W;bgCv.height=H;
+const bctx=bgCv.getContext('2d');
+let bgDirty=true;
 const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)$(id).classList.add('on');}
 
@@ -188,21 +238,36 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 const urlRoom=new URLSearchParams(location.search).get('room');
 if(urlRoom){MODE='guest';mySide=-1;show('select');$('startBtn').textContent='ODAYA KATIL';}
 function setMode(m){MODE=m;show('select');}
+function setDiff(d){DIFF=DIFFS[d];MODE='ai';show('select');}
 function copyLink(){
   navigator.clipboard.writeText($('roomLink').textContent).then(()=>{$('waitStatus').textContent='Link kopyalandı ✅ Rakip bekleniyor...';});
 }
+const PEER_CFG={config:{iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:global.stun.twilio.com:3478'}
+]}};
+function cancelRoom(){
+  try{if(peer)peer.destroy();}catch(e){}
+  peer=null;conn=null;
+  show('menu');
+}
 function hostRoom(){
   roomId='ks'+Math.random().toString(36).slice(2,7);
-  peer=new Peer(roomId);
+  peer=new Peer(roomId,PEER_CFG);
   show('wait');
   peer.on('open',()=>{$('roomLink').textContent=location.origin+location.pathname+'?room='+roomId;});
+  peer.on('error',e=>{$('waitStatus').textContent='Bağlantı hatası: '+e.type+' — Geri dönüp tekrar dene.';});
   peer.on('connection',c=>{
     conn=c;
     conn.on('data',d=>{
       if(d.t==='join'){
+        conn.send({t:'init',
+          hostBase:myBase.map(p=>p.key),hostPicks:myPicks.map(p=>p.key),
+          guestBase:d.base,guestPicks:d.picks});
+        deckP=[...myBase,...myPicks];
+        deckE=[...d.base.map(k=>ALL_KEYS[k]),...d.picks.map(k=>ALL_KEYS[k])];
         enemyPicks=d.picks.map(k=>ALL_KEYS[k]);
-        conn.send({t:'init',hostPicks:myPicks.map(p=>p.key),guestPicks:d.picks});
-        buildDecks();
         startGame();
       }
       if(d.t==='deploy')deploy(-1,d.idx,d.lane);
@@ -211,15 +276,14 @@ function hostRoom(){
   });
 }
 function joinRoom(){
-  peer=new Peer();
+  peer=new Peer(PEER_CFG);
   peer.on('open',()=>{
     conn=peer.connect(urlRoom);
-    conn.on('open',()=>conn.send({t:'join',picks:myPicks.map(p=>p.key)}));
+    conn.on('open',()=>conn.send({t:'join',base:myBase.map(p=>p.key),picks:myPicks.map(p=>p.key)}));
     conn.on('data',d=>{
       if(d.t==='init'){
-        enemyPicks=d.hostPicks.map(k=>ALL_KEYS[k]);
-        deckP=[...BASE_UNITS,...d.hostPicks.map(k=>ALL_KEYS[k])];
-        deckE=[...BASE_UNITS,...d.guestPicks.map(k=>ALL_KEYS[k])];
+        deckP=[...d.hostBase.map(k=>ALL_KEYS[k]),...d.hostPicks.map(k=>ALL_KEYS[k])];
+        deckE=[...d.guestBase.map(k=>ALL_KEYS[k]),...d.guestPicks.map(k=>ALL_KEYS[k])];
         startGame();
       }
       if(d.t==='s')applySnapshot(d);
@@ -229,24 +293,30 @@ function joinRoom(){
   });
   peer.on('error',e=>{alert('Odaya bağlanılamadı: '+e.type);});
 }
-function buildDecks(){
-  deckP=[...BASE_UNITS,...myPicks];
-  deckE=[...BASE_UNITS,...enemyPicks];
-}
 function sendSnapshot(){
   if(!conn)return;
   conn.send({t:'s',
-    u:units.map(u=>[u.side,u.lane,Math.round(u.x),Math.round(u.hp),u.max,u.def.key,u.moving?1:0,+u.swing.toFixed(2)]),
+    u:units.map(u=>[u.side,u.lane,Math.round(u.x),Math.round(u.hp),u.max,u.def.key,u.moving?1:0,+u.swing.toFixed(2),u.stealth?1:0]),
     pr:projectiles.map(p=>[Math.round(p.x1),Math.round(p.y1),Math.round(p.x2),Math.round(p.y2),+p.t.toFixed(2),+p.dur.toFixed(2),p.kind]),
-    hpP:Math.round(hpP),hpE:Math.round(hpE),enP:+enP.toFixed(2),enE:+enE.toFixed(2),tl:Math.round(timeLeft)});
+    hpP:Math.round(hpP),hpE:Math.round(hpE),
+    enP:+enP.toFixed(2),enE:+enE.toFixed(2),mnP:+mnP.toFixed(2),mnE:+mnE.toFixed(2),tl:Math.round(timeLeft)});
 }
 function applySnapshot(d){
-  units=d.u.map(a=>({side:a[0],lane:a[1],x:a[2],hp:a[3],max:a[4],def:ALL_KEYS[a[5]],moving:!!a[6],swing:a[7]}));
+  units=d.u.map(a=>({side:a[0],lane:a[1],x:a[2],hp:a[3],max:a[4],def:ALL_KEYS[a[5]],moving:!!a[6],swing:a[7],stealth:!!a[8]}));
   projectiles=d.pr.map(a=>({x1:a[0],y1:a[1],x2:a[2],y2:a[3],t:a[4],dur:a[5],kind:a[6]}));
-  hpP=d.hpP;hpE=d.hpE;enP=d.enP;enE=d.enE;timeLeft=d.tl;
+  hpP=d.hpP;hpE=d.hpE;enP=d.enP;enE=d.enE;mnP=d.mnP;mnE=d.mnE;timeLeft=d.tl;
 }
 
 // ================= KART SEÇİMİ =================
+const baseWrap=$('baseWrap');
+BASE_POOL.forEach(s=>{
+  const c=document.createElement('div');
+  c.className='scard';
+  const rc=s.res==='mana'?`<span class="cm">🔮${s.cost}</span>`:`<span class="c">⚡${s.cost}</span>`;
+  c.innerHTML=`<b>${s.em} ${s.name} ${rc}</b><small>${s.desc} Zırh: ${s.arm}</small>`;
+  c.onclick=()=>toggleBase(s,c);
+  baseWrap.appendChild(c);
+});
 const poolWrap=$('poolWrap');
 [...new Set(SPECIALS.map(s=>s.nation))].forEach(n=>{
   const div=document.createElement('div');
@@ -256,24 +326,35 @@ const poolWrap=$('poolWrap');
   SPECIALS.filter(s=>s.nation===n).forEach(s=>{
     const c=document.createElement('div');
     c.className='scard';
-    c.innerHTML=`<b>${s.em} ${s.name} <span class="c">⚡${s.cost}</span></b><small>${s.desc} Zırh: ${s.arm}</small>`;
+    c.innerHTML=`<b>${s.em} ${s.name} <span class="cm">🔮${s.cost}</span></b><small>${s.desc} Zırh: ${s.arm}</small>`;
     c.onclick=()=>togglePick(s,c);
     grid.appendChild(c);
   });
   div.appendChild(grid);
   poolWrap.appendChild(div);
 });
+function toggleBase(s,el){
+  const i=myBase.indexOf(s);
+  if(i>=0){myBase.splice(i,1);el.classList.remove('sel');}
+  else if(myBase.length<5){myBase.push(s);el.classList.add('sel');}
+  pickRefresh();
+}
 function togglePick(s,el){
   const i=myPicks.indexOf(s);
   if(i>=0){myPicks.splice(i,1);el.classList.remove('sel');}
   else if(myPicks.length<2){myPicks.push(s);el.classList.add('sel');}
-  $('pickInfo').textContent='Seçilen: '+myPicks.length+' / 2';
-  $('startBtn').disabled=myPicks.length!==2;
+  pickRefresh();
+}
+function pickRefresh(){
+  $('pickInfo').textContent=`Temel: ${myBase.length}/5 · Özel: ${myPicks.length}/2`;
+  $('startBtn').disabled=!(myBase.length===5&&myPicks.length===2);
 }
 $('startBtn').onclick=()=>{
   if(MODE==='ai'){
+    const eb=[...BASE_POOL].sort(()=>Math.random()-0.5).slice(0,5);
     enemyPicks=[...SPECIALS].sort(()=>Math.random()-0.5).slice(0,2);
-    buildDecks();
+    deckP=[...myBase,...myPicks];
+    deckE=[...eb,...enemyPicks];
     startGame();
   }else if(MODE==='host'){
     hostRoom();
@@ -296,9 +377,10 @@ function startGame(){
   const meBlue=mySide===1;
   $('pName').textContent=(meBlue?'Sen · ':'Rakip · ')+'Mavi';
   $('eName').textContent=(meBlue?'Rakip · ':'Sen · ')+'Kırmızı';
-  buildDeck(); buildEnergy();
+  buildDeck(); buildPips();
   last=performance.now();
-  requestAnimationFrame(loop);
+  ticker=setInterval(tick,50);
+  requestAnimationFrame(drawLoop);
 }
 function updateOrientation(){
   const g=$('game');
@@ -311,14 +393,16 @@ window.addEventListener('orientationchange',()=>setTimeout(updateOrientation,150
 // ================= OYUN İÇİ UI =================
 let cardEls=[];
 function myDeck(){return mySide===1?deckP:deckE;}
-function myEnergy(){return mySide===1?enP:enE;}
+function myEn(){return mySide===1?enP:enE;}
+function myMn(){return mySide===1?mnP:mnE;}
 function buildDeck(){
   const deck=$('deck');
   myDeck().forEach((u,i)=>{
     const c=document.createElement('div');
-    c.className='card'+(u.desc?' spec':'');
+    c.className='card'+(u.nation?' spec':'');
     c.title=u.name+' · Zırh '+u.arm;
-    c.innerHTML=`<div class="em">${u.em}</div><div class="cost">⚡${u.cost}</div>`;
+    const mn=u.res==='mana';
+    c.innerHTML=`<div class="em">${u.em}</div><div class="cost${mn?' mn':''}">${mn?'🔮':'⚡'}${u.cost}</div>`;
     c.onclick=()=>tryDeploy(i);
     deck.appendChild(c); cardEls.push(c);
   });
@@ -334,21 +418,27 @@ function buildDeck(){
 function tryDeploy(idx){
   if(over)return;
   if(MODE==='guest'){
-    if(myDeck()[idx].cost<=enE&&conn)conn.send({t:'deploy',idx,lane:selLane});
+    const u=myDeck()[idx];
+    const pool=u.res==='mana'?myMn():myEn();
+    if(u.cost<=pool&&conn)conn.send({t:'deploy',idx,lane:selLane});
   }else{
     deploy(1,idx,selLane);
   }
 }
 function moveLane(d){selLane=Math.max(0,Math.min(2,selLane+d));}
-let pips=[];
-function buildEnergy(){
-  const row=$('energyRow');
-  for(let i=0;i<MAX_EN;i++){const p=document.createElement('div');p.className='pip';row.appendChild(p);pips.push(p);}
+let enPips=[],mnPips=[];
+function buildPips(){
+  for(let i=0;i<MAX_EN;i++){const p=document.createElement('div');p.className='pip';$('energyRow').appendChild(p);enPips.push(p);}
+  for(let i=0;i<MAX_MANA;i++){const p=document.createElement('div');p.className='pip';$('manaRow').appendChild(p);mnPips.push(p);}
 }
 function refreshUI(){
-  const en=myEnergy();
-  pips.forEach((p,i)=>p.classList.toggle('on',i<Math.floor(en)));
-  cardEls.forEach((c,i)=>c.classList.toggle('dis',myDeck()[i].cost>en));
+  const en=myEn(), mn=myMn();
+  enPips.forEach((p,i)=>p.classList.toggle('on',i<Math.floor(en)));
+  mnPips.forEach((p,i)=>p.classList.toggle('on',i<Math.floor(mn)));
+  cardEls.forEach((c,i)=>{
+    const u=myDeck()[i];
+    c.classList.toggle('dis',u.cost>(u.res==='mana'?mn:en));
+  });
   document.querySelector('#hpP .hpfill').style.width=Math.max(0,hpP/CASTLE_HP*100)+'%';
   document.querySelector('#hpE .hpfill').style.width=Math.max(0,hpE/CASTLE_HP*100)+'%';
   $('pHpT').textContent=Math.max(0,Math.ceil(hpP));
@@ -377,10 +467,13 @@ cv.addEventListener('pointerdown',e=>{
 function deploy(side,idx,lane){
   const dk=side===1?deckP:deckE;
   const u=dk[idx];
-  const en=side===1?enP:enE;
-  if(!u||en<u.cost||lane<0||lane>2)return false;
-  if(side===1)enP-=u.cost; else enE-=u.cost;
-  units.push({side,lane,x:side===1?SPAWN_P:SPAWN_E,hp:u.hp,max:u.hp,def:u,cd:0,sieging:false,moving:false,swing:0});
+  if(!u||lane<0||lane>2)return false;
+  const isMana=u.res==='mana';
+  const pool=isMana?(side===1?mnP:mnE):(side===1?enP:enE);
+  if(pool<u.cost)return false;
+  if(isMana){if(side===1)mnP-=u.cost;else mnE-=u.cost;}
+  else{if(side===1)enP-=u.cost;else enE-=u.cost;}
+  units.push({side,lane,x:side===1?SPAWN_P:SPAWN_E,hp:u.hp,max:u.hp,def:u,cd:0,moving:false,swing:0,stealth:!!u.stealth});
   return true;
 }
 
@@ -389,18 +482,21 @@ function aiThink(dt){
   if(MODE!=='ai')return;
   aiTimer-=dt;
   if(aiTimer>0)return;
-  aiTimer=1.2+Math.random()*1.4;
+  aiTimer=DIFF.t[0]+Math.random()*(DIFF.t[1]-DIFF.t[0]);
   const threat=[0,0,0];
   units.forEach(u=>{if(u.side===1)threat[u.lane]++;});
-  const lane=Math.random()<0.6?threat.indexOf(Math.max(...threat)):Math.floor(Math.random()*3);
-  const afford=deckE.map((u,i)=>i).filter(i=>deckE[i].cost<=enE);
+  const lane=Math.random()<DIFF.smart?threat.indexOf(Math.max(...threat)):Math.floor(Math.random()*3);
+  const afford=deckE.map((u,i)=>i).filter(i=>{
+    const u=deckE[i];
+    return u.cost<=(u.res==='mana'?mnE:enE);
+  });
   if(afford.length===0)return;
-  const specIdx=afford.filter(i=>deckE[i].desc);
-  if(specIdx.length&&enE>=8&&Math.random()<0.5){
-    deploy(-1,specIdx[Math.floor(Math.random()*specIdx.length)],lane);
+  const manaIdx=afford.filter(i=>deckE[i].res==='mana');
+  if(manaIdx.length&&Math.random()<0.5){
+    deploy(-1,manaIdx[Math.floor(Math.random()*manaIdx.length)],lane);
   }else{
-    const baseIdx=afford.filter(i=>!deckE[i].desc);
-    if(baseIdx.length)deploy(-1,baseIdx[Math.floor(Math.random()*baseIdx.length)],lane);
+    const enIdx=afford.filter(i=>deckE[i].res!=='mana');
+    if(enIdx.length)deploy(-1,enIdx[Math.floor(Math.random()*enIdx.length)],lane);
   }
 }
 
@@ -408,7 +504,8 @@ function aiThink(dt){
 function dmgOf(u,target){
   let d=u.def.dmg;
   if(u.def.rage)d*=1+(1-u.hp/u.max);
-  if(u.def.anti&&target&&target.def.cav)d*=2;      // mızrak süvariyi deler
+  if(u.def.anti&&target&&target.def.cav)d*=2;
+  if(u.def.antiShield&&target&&target.def.shield)d*=1.25;
   if(target)d=Math.max(1,d-target.def.arm);
   return d;
 }
@@ -418,11 +515,11 @@ function update(dt){
   elapsed+=dt;
   const regen=EN_REGEN*(timeLeft<=60?2:1);
   enP=Math.min(MAX_EN,enP+regen*dt);
-  enE=Math.min(MAX_EN,enE+regen*dt);
+  enE=Math.min(MAX_EN,enE+regen*dt*(MODE==='ai'?DIFF.regen:1));
   timeLeft-=dt;
   aiThink(dt);
   for(const u of units){
-    u.cd-=dt;u.sieging=false;u.moving=false;
+    u.cd-=dt;u.moving=false;
     u.swing=Math.max(0,u.swing-dt);
     if(u.def.heal){
       let h=null,hh=1;
@@ -444,27 +541,15 @@ function update(dt){
     }
     let target=null,td=1e9;
     for(const o of units){
-      if(o.side===u.side||o.lane!==u.lane)continue;
+      if(o.side===u.side||o.lane!==u.lane||o.stealth)continue;   // gizli birime saldırılamaz
       const d=(o.x-u.x)*u.side;
       if(d>=-6&&d<td){td=d;target=o;}
-    }
-    // Suikastçı: hattaki en yakın menzilli/destekçiye kilitlenir, ön safı yok sayar
-    if(u.def.assassin){
-      let best=null,bd=1e9;
-      for(const o of units){
-        if(o.side===u.side||o.lane!==u.lane)continue;
-        if(!(o.def.rng>60||o.def.heal))continue;
-        const d=(o.x-u.x)*u.side;
-        if(d>=-6&&d<bd){bd=d;best=o;}
-      }
-      if(best){target=best;td=bd;}
     }
     const castleX=u.side===1?EDGE_E:EDGE_P;
     const castleD=(castleX-u.x)*u.side;
     if(target&&td<=u.def.rng){
       if(u.cd<=0){attack(u,target);u.cd=u.def.cd;}
     }else if(castleD<=u.def.rng){
-      u.sieging=true;
       if(u.cd<=0){hitCastle(u);u.cd=u.def.cd;}
     }else{
       u.x+=u.def.spd*dt*u.side;
@@ -473,6 +558,15 @@ function update(dt){
   }
   towerCdP=towerShoot(1,towerCdP,dt);
   towerCdE=towerShoot(-1,towerCdE,dt);
+  twAnimP=Math.max(0,twAnimP-dt);twAnimE=Math.max(0,twAnimE-dt);
+  // ölüler: sahibi, harcanan ENERJİNİN yarısı kadar mana kazanır (mana birimleri mana üretmez)
+  for(const u of units){
+    if(u.hp<=0&&u.def.res!=='mana'){
+      if(u.side===1)mnP=Math.min(MAX_MANA,mnP+u.def.cost/2);
+      else mnE=Math.min(MAX_MANA,mnE+u.def.cost/2);
+      fx.push({t:0.5,x:u.x,y:LANES[u.lane]-30,txt:'🔮'});
+    }
+  }
   units=units.filter(u=>u.hp>0);
   decayProjectiles(dt);
   fx=fx.filter(f=>(f.t-=dt)>0);
@@ -483,47 +577,69 @@ function decayProjectiles(dt){
   for(const p of projectiles){
     p.t-=dt;
     if(p.t<=0&&p.kind==='bomb')fx.push({t:0.35,x:p.x2,y:p.y2,txt:'💥',big:true});
+    if(p.t<=0&&p.kind==='magic')fx.push({t:0.4,x:p.x2,y:p.y2,ring:true});
   }
   projectiles=projectiles.filter(p=>p.t>0);
 }
 function shoot(x1,y1,x2,y2,kind){
   const d=Math.hypot(x2-x1,y2-y1);
-  const dur=kind==='bomb'?0.55:kind==='heal'?0.3:Math.max(0.14,d/650);
+  const dur=kind==='bomb'?0.55:kind==='heal'?0.3:kind==='magic'?0.4:Math.max(0.14,d/650);
   projectiles.push({x1,y1,x2,y2,t:dur,dur,kind});
 }
+// Kule okçusu: kale önündeki KISA menzile giren her düşmana ateş eder (gizliler hariç)
 function towerShoot(side,cd,dt){
   cd-=dt;
   if(cd>0)return cd;
   const edge=side===1?EDGE_P:EDGE_E;
   let target=null,td=1e9;
   for(const u of units){
-    if(u.side===side||!u.sieging)continue;
+    if(u.side===side||u.stealth)continue;
     const d=Math.abs(u.x-edge);
     if(d<=TOWER.rng&&d<td){td=d;target=u;}
   }
   if(!target)return 0;
   target.hp-=TOWER.dmg;
   const tx=side===1?WALL*0.55:W-WALL*0.55;
-  shoot(tx,96,target.x,LANES[target.lane]-12,'arrow');
+  shoot(tx,92,target.x,LANES[target.lane]-12,'arrow');
+  if(side===1)twAnimP=0.25;else twAnimE=0.25;
   return TOWER.cd;
 }
 function attack(u,t){
   u.swing=SWING;
-  t.hp-=dmgOf(u,t);
-  if(u.def.rng>60){
-    const kind=u.def.key==='humbaraci'?'bomb':'arrow';
-    shoot(u.x+u.side*10,LANES[u.lane]-18,t.x,LANES[t.lane]-12,kind);
+  const wasStealth=u.stealth;
+  if(u.def.aoe){
+    // büyücü: hedef noktasına alan hasarı
+    shoot(u.x+u.side*10,LANES[u.lane]-18,t.x,LANES[t.lane]-12,'magic');
+    for(const o of units){
+      if(o.side===u.side||o.lane!==u.lane||o.stealth)continue;
+      if(Math.abs(o.x-t.x)<=u.def.aoe)o.hp-=dmgOf(u,o);
+    }
   }else{
-    fx.push({t:0.22,x:t.x-u.side*6,y:LANES[t.lane]-16,slash:u.side});
+    t.hp-=dmgOf(u,t);
+    if(u.def.rng>60){
+      const kind=u.def.key==='humbaraci'?'bomb':'arrow';
+      shoot(u.x+u.side*10,LANES[u.lane]-18,t.x,LANES[t.lane]-12,kind);
+    }else{
+      fx.push({t:0.22,x:t.x-u.side*6,y:LANES[t.lane]-16,slash:u.side});
+    }
+  }
+  // Suikastçı: ilk vuruşta gizlilik bozulur, hedefin arkasına sıçrar
+  if(wasStealth){
+    u.stealth=false;
+    fx.push({t:0.3,x:u.x,y:LANES[u.lane]-20,txt:'💨'});
+    u.x=t.x+u.side*26;
   }
 }
 function hitCastle(u){
   u.swing=SWING;
-  const d=dmgOf(u,null)*(u.def.siege||1);
+  if(u.stealth){u.stealth=false;fx.push({t:0.3,x:u.x,y:LANES[u.lane]-20,txt:'💨'});}
+  let base=u.def.dmg;
+  if(u.def.rage)base*=1+(1-u.hp/u.max);
+  const d=Math.max(1,base-CASTLE_ARM)*(u.def.siege||1);   // kale zırhı
   if(u.side===1){hpE-=d;dmgP+=d;}else{hpP-=d;dmgE+=d;}
   const cx=u.side===1?EDGE_E:EDGE_P;
   if(u.def.rng>60){
-    const kind=u.def.key==='humbaraci'?'bomb':'arrow';
+    const kind=u.def.key==='humbaraci'?'bomb':u.def.aoe?'magic':'arrow';
     shoot(u.x+u.side*10,LANES[u.lane]-18,cx+(u.side===1?26:-26),LANES[u.lane]-24,kind);
   }else{
     fx.push({t:0.25,x:cx+(u.side===1?28:-28),y:LANES[u.lane]-30,txt:'💥'});
@@ -531,33 +647,30 @@ function hitCastle(u){
 }
 
 // ================= ÇÖP ADAM ÇİZİMİ =================
-// sw: 0..1 saldırı ilerlemesi (yoksa -1). walk: -1..1 bacak salınımı
 function drawStick(u,X,Y){
   const col=u.side===1?'#2f6fe0':'#d3352a';
   const dark=u.side===1?'#1d4699':'#8f2018';
   const k=u.def.key;
   const walk=u.moving?Math.sin(u.x*0.35):0;
   const sw=u.swing>0?1-(u.swing/SWING):-1;
-  // vuruş eğrisi: kaldır (0→0.4) sonra indir (0.4→1)
   const strike=sw<0?0:(sw<0.4?sw/0.4:1-(sw-0.4)/0.6);
   ctx.save();
   ctx.translate(X,Y);
   if(u.side===-1)ctx.scale(-1,1);
+  if(u.stealth)ctx.globalAlpha=0.45;               // gizli: yarı saydam
   ctx.lineCap='round';
 
   if(k==='fil'){
-    // fil + binici çöp adam
     ctx.strokeStyle='#3a3d45';ctx.lineWidth=2.5;
     ctx.fillStyle='#9aa0a8';
     ctx.beginPath();ctx.ellipse(-2,-2,20,14,0,0,7);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.arc(15,-10,9,0,7);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(22,-8);ctx.quadraticCurveTo(30,0,25+strike*5,10);ctx.stroke(); // hortum sallanır
+    ctx.beginPath();ctx.moveTo(22,-8);ctx.quadraticCurveTo(30,0,25+strike*5,10);ctx.stroke();
     ctx.fillStyle='#7d8494';
     ctx.beginPath();ctx.arc(9,-14,6,0,7);ctx.fill();ctx.stroke();
     for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-12+i*8,10);ctx.lineTo(-12+i*8+(i%2?walk*3:-walk*3),19);ctx.stroke();}
     ctx.fillStyle=col;
     ctx.fillRect(-16,-8,16,12);ctx.strokeRect(-16,-8,16,12);
-    // binici
     ctx.strokeStyle=col;ctx.lineWidth=2.5;
     ctx.beginPath();ctx.moveTo(-8,-8);ctx.lineTo(-8,-18);ctx.stroke();
     ctx.fillStyle=col;ctx.beginPath();ctx.arc(-8,-22,3.5,0,7);ctx.fill();
@@ -565,10 +678,9 @@ function drawStick(u,X,Y){
   }
 
   const cav=(k==='suvari'||k==='sovalye');
-  let oy=0;   // binekliyse gövde yukarı kayar
+  let oy=0;
   if(cav){
     oy=-9;
-    // at: koyu takım tonunda
     ctx.strokeStyle=dark;ctx.lineWidth=3;
     ctx.fillStyle=dark;
     ctx.beginPath();ctx.ellipse(0,3,14,6,0,0,7);ctx.fill();
@@ -576,68 +688,57 @@ function drawStick(u,X,Y){
       const lx=-9+i*6, sway=(i%2?walk:-walk)*4;
       ctx.beginPath();ctx.moveTo(lx,7);ctx.lineTo(lx+sway,17);ctx.stroke();
     }
-    ctx.beginPath();ctx.moveTo(12,1);ctx.lineTo(18,-8);ctx.stroke();      // boyun
-    ctx.beginPath();ctx.ellipse(20,-9,4.5,3,0.5,0,7);ctx.fill();          // kafa
-    ctx.beginPath();ctx.moveTo(-13,2);ctx.quadraticCurveTo(-18,5,-17,10);ctx.stroke(); // kuyruk
+    ctx.beginPath();ctx.moveTo(12,1);ctx.lineTo(18,-8);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(20,-9,4.5,3,0.5,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-13,2);ctx.quadraticCurveTo(-18,5,-17,10);ctx.stroke();
   }
 
-  // ---- çöp adam gövdesi ----
   ctx.strokeStyle=col;ctx.lineWidth=3;
   const hipY=-6+oy, shY=-17+oy, headY=-24+oy;
-  // bacaklar (bineklide gizli değil, kısa)
   if(!cav){
     ctx.beginPath();ctx.moveTo(0,hipY);ctx.lineTo(4+walk*4,8);ctx.stroke();
     ctx.beginPath();ctx.moveTo(0,hipY);ctx.lineTo(-4-walk*4,8);ctx.stroke();
   }else{
     ctx.beginPath();ctx.moveTo(0,hipY);ctx.lineTo(5,hipY+8);ctx.stroke();
   }
-  // gövde
   ctx.beginPath();ctx.moveTo(0,hipY);ctx.lineTo(0,shY);ctx.stroke();
-  // kafa
   ctx.fillStyle=col;
   ctx.beginPath();ctx.arc(0,headY,4.5,0,7);ctx.fill();
-  // arka kol
   ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(-6,shY+7-(u.moving?walk*2:0));ctx.stroke();
 
-  // ---- ön kol + sınıf silahı ----
-  const hx=8, hy=shY+5;   // varsayılan el konumu
+  const hx=8, hy=shY+5;
   if(k==='kilic'||k==='yeniceri'||k==='berserker'||k==='yagmaci'||k==='samuray'||k==='suikastci'){
-    // kol vuruşta kalkar: açı -2.4(rad, yukarı) → 0.5(aşağı önde)
     const a=-0.5-strike*1.9;
     const ax=Math.cos(a)*10, ay=Math.sin(a)*10;
-    ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(ax,shY+ay*-1*0+ay);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(ax,shY+ay);ctx.stroke();
     const wx=ax, wy=shY+ay;
     if(k==='berserker'||k==='yagmaci'){
-      // balta
       ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2.5;
       const bx=wx+Math.cos(a)*13, by=wy+Math.sin(a)*13;
       ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(bx,by);ctx.stroke();
       ctx.fillStyle='#c9ced6';ctx.strokeStyle='#3a3d45';ctx.lineWidth=1.5;
       ctx.beginPath();ctx.moveTo(bx-2,by-6);ctx.lineTo(bx+7,by-3);ctx.lineTo(bx+4,by+4);ctx.lineTo(bx-3,by+1);ctx.closePath();ctx.fill();ctx.stroke();
-      if(k==='berserker'){ // boynuz
+      if(k==='berserker'){
         ctx.strokeStyle='#e8e2cf';ctx.lineWidth=2;
         ctx.beginPath();ctx.moveTo(-3,headY-3);ctx.quadraticCurveTo(-7,headY-8,-5,headY-11);ctx.stroke();
         ctx.beginPath();ctx.moveTo(3,headY-3);ctx.quadraticCurveTo(7,headY-8,5,headY-11);ctx.stroke();
       }
     }else{
-      // kılıç: samuray katana uzun, suikastçı hançer kısa
       const blade=k==='samuray'?21:k==='suikastci'?9:16;
       ctx.strokeStyle='#dfe4ec';ctx.lineWidth=2.5;
       ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+Math.cos(a)*blade,wy+Math.sin(a)*blade);ctx.stroke();
       ctx.strokeStyle='#c9a35c';ctx.lineWidth=2;
       const px=Math.cos(a+Math.PI/2)*3, py=Math.sin(a+Math.PI/2)*3;
       ctx.beginPath();ctx.moveTo(wx-px,wy-py);ctx.lineTo(wx+px,wy+py);ctx.stroke();
-      if(k==='yeniceri'){ // beyaz börk
+      if(k==='yeniceri'){
         ctx.fillStyle='#f2eee2';ctx.strokeStyle='#3a3d45';ctx.lineWidth=1.5;
         ctx.beginPath();ctx.roundRect(-4,headY-13,8,10,2);ctx.fill();ctx.stroke();
       }
-      if(k==='samuray'){ // topuz saç
+      if(k==='samuray'){
         ctx.fillStyle=col;
         ctx.beginPath();ctx.arc(0,headY-6,2,0,7);ctx.fill();
-        ctx.strokeStyle=col;ctx.lineWidth=1.5;
-        ctx.beginPath();ctx.moveTo(0,headY-4);ctx.lineTo(0,headY-6);ctx.stroke();
       }
-      if(k==='suikastci'){ // rüzgarda uçan bandana
+      if(k==='suikastci'){
         ctx.strokeStyle='#1c1f26';ctx.lineWidth=2;
         ctx.beginPath();ctx.moveTo(-4,headY);ctx.quadraticCurveTo(-11,headY-2+walk,-15,headY+2-walk);ctx.stroke();
         ctx.beginPath();ctx.moveTo(-4,headY+1);ctx.quadraticCurveTo(-10,headY+4+walk,-14,headY+7-walk);ctx.stroke();
@@ -645,12 +746,9 @@ function drawStick(u,X,Y){
     }
   }else if(k==='okcu'||k==='uzunyayci'){
     const s=k==='uzunyayci'?1.35:1;
-    // yay tutan kol
     ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(hx+3,hy);ctx.stroke();
-    // yay
     ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2.5;
     ctx.beginPath();ctx.arc(hx+3,hy,9*s,-1.25,1.25);ctx.stroke();
-    // kiriş: vuruşta gerilir
     const pull=strike*6;
     const ty=9*s*Math.sin(1.25);
     ctx.strokeStyle='#ddd';ctx.lineWidth=1.3;
@@ -659,7 +757,6 @@ function drawStick(u,X,Y){
     ctx.lineTo(hx+3-pull,hy);
     ctx.lineTo(hx+3+9*s*Math.cos(1.25),hy+ty);
     ctx.stroke();
-    // gerili ok
     if(strike>0.1){
       ctx.strokeStyle='#8a5a2b';ctx.lineWidth=1.6;
       ctx.beginPath();ctx.moveTo(hx+3-pull,hy);ctx.lineTo(hx+3+11*s,hy);ctx.stroke();
@@ -672,31 +769,57 @@ function drawStick(u,X,Y){
     ctx.fillStyle='#dfe4ec';ctx.strokeStyle='#3a3d45';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(20+thrust,hy-4);ctx.lineTo(26+thrust,hy-7);ctx.lineTo(23+thrust,hy-1);ctx.closePath();ctx.fill();ctx.stroke();
   }else if(cav){
-    // süvari mızrağı (at üstünde)
     const thrust=strike*9;
     ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(hx,hy);ctx.stroke();
     ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2.5;
     ctx.beginPath();ctx.moveTo(-2+thrust,hy+1);ctx.lineTo(22+thrust,hy-5);ctx.stroke();
     ctx.fillStyle='#dfe4ec';ctx.strokeStyle='#3a3d45';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(22+thrust,hy-5);ctx.lineTo(28+thrust,hy-8);ctx.lineTo(25+thrust,hy-2);ctx.closePath();ctx.fill();ctx.stroke();
-    if(k==='sovalye'){ // gümüş miğfer
+    if(k==='sovalye'){
       ctx.fillStyle='#c9ced6';ctx.strokeStyle='#3a3d45';ctx.lineWidth=1.5;
       ctx.beginPath();ctx.arc(0,headY,5,Math.PI,0);ctx.fill();ctx.stroke();
     }
   }else if(k==='tank'){
-    // kalkan öne: vuruşta kalkan itilir
     const push=strike*6;
     ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(hx-1,hy);ctx.stroke();
     ctx.fillStyle='#aeb4bf';ctx.strokeStyle='#3a3d45';ctx.lineWidth=2.5;
     ctx.beginPath();ctx.roundRect(9+push,shY-4,8,20,4);ctx.fill();ctx.stroke();
     ctx.strokeStyle='#7d8494';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(13+push,shY);ctx.lineTo(13+push,shY+12);ctx.stroke();
+  }else if(k==='gurzlu'){
+    // gürz: sap + dikenli top, kılıç gibi savrulur
+    const a=-0.5-strike*1.9;
+    const ax=Math.cos(a)*10, ay=Math.sin(a)*10;
+    ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(ax,shY+ay);ctx.stroke();
+    const wx=ax, wy=shY+ay;
+    ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2.5;
+    const gx=wx+Math.cos(a)*14, gy=wy+Math.sin(a)*14;
+    ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(gx,gy);ctx.stroke();
+    ctx.fillStyle='#8a9099';ctx.strokeStyle='#3a3d45';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(gx,gy,5,0,7);ctx.fill();ctx.stroke();
+    for(let i=0;i<6;i++){
+      const sa=i*Math.PI/3;
+      ctx.beginPath();ctx.moveTo(gx+Math.cos(sa)*5,gy+Math.sin(sa)*5);ctx.lineTo(gx+Math.cos(sa)*8,gy+Math.sin(sa)*8);ctx.stroke();
+    }
+  }else if(k==='buyucu'){
+    // büyücü: asa + mor küre + sivri şapka; vuruşta asa kalkar
+    const lift=strike*8;
+    ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(hx,hy-lift);ctx.stroke();
+    ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(hx+2,10-lift);ctx.lineTo(hx+2,-24+oy-lift);ctx.stroke();
+    ctx.fillStyle='#b06ef5';
+    ctx.beginPath();ctx.arc(hx+2,-26+oy-lift,3.5,0,7);ctx.fill();
+    ctx.globalAlpha*=0.5;
+    ctx.beginPath();ctx.arc(hx+2,-26+oy-lift,6,0,7);ctx.fill();
+    ctx.globalAlpha=u.stealth?0.45:1;
+    // sivri şapka
+    ctx.fillStyle=col;ctx.strokeStyle='#1c1f26';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(-6,headY-2);ctx.lineTo(6,headY-2);ctx.lineTo(1,headY-13);ctx.closePath();ctx.fill();ctx.stroke();
   }else if(k==='humbaraci'){
-    // fırlatma: kol tepeden savrulur
     const a=-2.6+strike*2.6;
     const ax=Math.cos(a)*11, ay=Math.sin(a)*11;
     ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(ax,shY+ay);ctx.stroke();
-    if(strike<0.5&&strike>0){ // elinde bomba
+    if(strike<0.5&&strike>0){
       ctx.fillStyle='#1c1c1c';
       ctx.beginPath();ctx.arc(ax,shY+ay,4,0,7);ctx.fill();
       ctx.strokeStyle='#e8a02a';ctx.lineWidth=1.5;
@@ -708,53 +831,138 @@ function drawStick(u,X,Y){
     ctx.beginPath();ctx.moveTo(hx+2,10);ctx.lineTo(hx+2,-26+oy);ctx.stroke();
     ctx.fillStyle='#5eff8a';
     ctx.beginPath();ctx.arc(hx+2,-28+oy,3,0,7);ctx.fill();
-    // hale
     ctx.strokeStyle='rgba(94,255,138,.7)';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.ellipse(0,headY-8,6,2,0,0,7);ctx.stroke();
   }
   ctx.restore();
 }
+// kule okçusu: burç üstünde mini çöp adam
+function drawTowerArcher(side){
+  const col=side===1?'#2f6fe0':'#d3352a';
+  const anim=side===1?twAnimP:twAnimE;
+  const strike=anim>0?anim/0.25:0;
+  ctx.save();
+  ctx.translate(side===1?WALL*0.55:W-WALL*0.55,90);
+  if(side===-1)ctx.scale(-1,1);
+  ctx.lineCap='round';
+  ctx.strokeStyle=col;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-9);ctx.stroke();       // gövde
+  ctx.fillStyle=col;
+  ctx.beginPath();ctx.arc(0,-13,3.5,0,7);ctx.fill();                   // kafa
+  ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,-6);ctx.stroke();      // ön kol
+  ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(7,-6,7,-1.25,1.25);ctx.stroke();             // yay
+  ctx.strokeStyle='#ddd';ctx.lineWidth=1.2;
+  const pull=strike*5;
+  ctx.beginPath();
+  ctx.moveTo(7+7*Math.cos(-1.25),-6-7*Math.sin(1.25));
+  ctx.lineTo(7-pull,-6);
+  ctx.lineTo(7+7*Math.cos(1.25),-6+7*Math.sin(1.25));
+  ctx.stroke();
+  ctx.restore();
+}
 
 // ================= ÇİZİM =================
-function draw(){
+const ROAD_H=78;
+// Sabit sahne: sadece bgDirty olduğunda (başlangıç + kale yıkımı) çizilir
+function renderBG(){
+  const main=ctx;ctx=bctx;
   ctx.clearRect(0,0,W,H);
-  const sky=ctx.createLinearGradient(0,0,0,HORIZON+40);
-  sky.addColorStop(0,'#4fa8f2');sky.addColorStop(1,'#8fd0ff');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,HORIZON+40);
-  ctx.fillStyle='#2c7c4b';
-  ctx.beginPath();ctx.moveTo(0,HORIZON);
-  ctx.lineTo(90,86);ctx.lineTo(230,HORIZON-20);ctx.lineTo(380,60);ctx.lineTo(540,HORIZON-10);ctx.lineTo(690,76);ctx.lineTo(850,HORIZON-24);ctx.lineTo(W,96);ctx.lineTo(W,HORIZON);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#3c9b57';
-  ctx.beginPath();ctx.moveTo(0,HORIZON);
-  ctx.lineTo(150,108);ctx.lineTo(320,HORIZON);ctx.lineTo(500,100);ctx.lineTo(660,HORIZON);ctx.lineTo(830,112);ctx.lineTo(W,HORIZON);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#59a83d';ctx.fillRect(0,HORIZON,W,H-HORIZON);
-  const bands=['rgba(0,0,0,0)','rgba(0,0,0,.07)','rgba(0,0,0,.13)'];
-  LANES.forEach((ly,i)=>{ctx.fillStyle=bands[i];ctx.fillRect(0,ly-LANE_H/2,W,LANE_H);});
+  // gökyüzü
+  const sky=ctx.createLinearGradient(0,0,0,HORIZON);
+  sky.addColorStop(0,'#5cb2f5');sky.addColorStop(1,'#a8dcff');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,HORIZON);
+  // güneş
+  ctx.fillStyle='rgba(255,236,160,.45)';
+  ctx.beginPath();ctx.arc(W/2,54,34,0,7);ctx.fill();
+  ctx.fillStyle='#ffe9a0';
+  ctx.beginPath();ctx.arc(W/2,54,22,0,7);ctx.fill();
+  // deniz
+  const SEA_TOP=88;
+  const sea=ctx.createLinearGradient(0,SEA_TOP,0,HORIZON-14);
+  sea.addColorStop(0,'#2e86c8');sea.addColorStop(1,'#5db4e6');
+  ctx.fillStyle=sea;ctx.fillRect(0,SEA_TOP,W,HORIZON-14-SEA_TOP);
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.lineCap='round';
+  for(let r=0;r<3;r++){
+    const wy=SEA_TOP+16+r*20;
+    for(let x=(r%2)*40;x<W;x+=80){
+      ctx.beginPath();ctx.moveTo(x+6,wy);ctx.quadraticCurveTo(x+20,wy-4,x+34,wy);ctx.stroke();
+    }
+  }
+  // kumsal
+  ctx.fillStyle='#ecd9a0';ctx.fillRect(0,HORIZON-14,W,22);
+  ctx.fillStyle='#dcc488';ctx.fillRect(0,HORIZON-14,W,4);
+  ctx.fillStyle='#59a83d';ctx.fillRect(0,HORIZON+8,W,H-HORIZON-8);
+  // taş yollar
+  LANES.forEach(ly=>{
+    const top=ly-ROAD_H/2;
+    ctx.fillStyle='#a49a82';
+    ctx.fillRect(0,top,W,ROAD_H);
+    ctx.fillStyle='#6b6355';
+    ctx.fillRect(0,top,W,4);
+    ctx.fillRect(0,top+ROAD_H-4,W,4);
+    ctx.strokeStyle='rgba(60,50,35,.20)';ctx.lineWidth=1.5;
+    for(let r=0;r<3;r++){
+      const yy=top+6+r*23;
+      ctx.beginPath();ctx.moveTo(0,yy+23);ctx.lineTo(W,yy+23);ctx.stroke();
+      const off=(r%2)*32;
+      for(let x=off;x<W;x+=64){
+        ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x,yy+23);ctx.stroke();
+      }
+    }
+  });
+  drawCastle(1);drawCastle(-1);
+  ctx=main;
+}
+function draw(){
+  if(bgDirty){renderBG();bgDirty=false;}
+  ctx.drawImage(bgCv,0,0);
+  // seçili hat: aydınlatma + kesikli altın çerçeve
   if(!over){
     const ly=LANES[selLane];
-    ctx.fillStyle='rgba(255,210,62,.10)';
-    ctx.fillRect(EDGE_P,ly-LANE_H/2,W-2*WALL,LANE_H);
+    ctx.fillStyle='rgba(255,255,255,.10)';
+    ctx.fillRect(EDGE_P,ly-ROAD_H/2+4,W-2*WALL,ROAD_H-8);
+    ctx.strokeStyle='#ffd23e';ctx.lineWidth=4;
+    ctx.setLineDash([16,10]);
+    ctx.strokeRect(EDGE_P+4,ly-ROAD_H/2+2,W-2*WALL-8,ROAD_H-4);
+    ctx.setLineDash([]);
   }
-  drawCastle(1);drawCastle(-1);
+  drawTowerArcher(1);drawTowerArcher(-1);
+  // hat numaraları: iki uçta, büyük ve konturlu (erişilebilirlik)
+  ctx.font='bold 24px system-ui';ctx.textAlign='center';
+  LANES.forEach((ly,i)=>{
+    ctx.lineWidth=4;ctx.strokeStyle='#000';
+    ctx.fillStyle=(i===selLane&&!over)?'#ffd23e':'#fff';
+    ctx.strokeText(i+1,EDGE_P+22,ly+8);ctx.fillText(i+1,EDGE_P+22,ly+8);
+    ctx.strokeText(i+1,EDGE_E-22,ly+8);ctx.fillText(i+1,EDGE_E-22,ly+8);
+  });
   drawLaneArrow();
-  ctx.textAlign='center';
   for(const u of units){
     const y=LANES[u.lane];
     ctx.fillStyle='rgba(0,0,0,.25)';
     ctx.beginPath();ctx.ellipse(u.x,y+17,14,4,0,0,7);ctx.fill();
     drawStick(u,u.x,y);
+    ctx.globalAlpha=u.stealth?0.45:1;
     ctx.fillStyle='#101010';ctx.fillRect(u.x-15,y-42,30,5);
     ctx.fillStyle=u.side===1?'#2f9ce0':'#e03a2f';
     ctx.fillRect(u.x-14,y-41,28*Math.max(0,u.hp/u.max),3);
+    ctx.globalAlpha=1;
   }
   drawProjectiles();
+  ctx.textAlign='center';
   for(const f of fx){
     ctx.globalAlpha=Math.min(1,f.t*4);
     if(f.slash){
-      // kılıç savurma yayı
       ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;
       const p=1-f.t/0.22;
       ctx.beginPath();ctx.arc(f.x,f.y,10+p*6,-1.4*f.slash,1.1*f.slash,f.slash<0);ctx.stroke();
+    }else if(f.ring){
+      // büyü patlaması: genişleyen mor halka
+      const p=1-f.t/0.4;
+      ctx.strokeStyle='#b06ef5';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(f.x,f.y,8+p*38,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(176,110,245,.4)';
+      ctx.beginPath();ctx.arc(f.x,f.y,4+p*24,0,7);ctx.stroke();
     }else if(f.txt){
       ctx.font=(f.big?'26px':'16px')+' serif';
       ctx.fillText(f.txt,f.x,f.y-(0.3-Math.min(f.t,0.3))*30);
@@ -777,11 +985,16 @@ function drawProjectiles(){
       ctx.lineTo(x+Math.cos(ang+2.5)*4,y+Math.sin(ang+2.5)*4);
       ctx.closePath();ctx.fill();
     }else if(p.kind==='bomb'){
-      const arc=-64*Math.sin(Math.PI*pr);    // parabol
+      const arc=-64*Math.sin(Math.PI*pr);
       ctx.fillStyle='#1c1c1c';
       ctx.beginPath();ctx.arc(x,y+arc,5,0,7);ctx.fill();
       ctx.strokeStyle='#e8a02a';ctx.lineWidth=1.5;
       ctx.beginPath();ctx.moveTo(x+2,y+arc-5);ctx.quadraticCurveTo(x+5,y+arc-9,x+3,y+arc-11);ctx.stroke();
+    }else if(p.kind==='magic'){
+      ctx.fillStyle='#b06ef5';
+      ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();
+      ctx.fillStyle='rgba(176,110,245,.35)';
+      ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
     }else if(p.kind==='heal'){
       ctx.fillStyle='#5eff8a';
       ctx.globalAlpha=0.9;
@@ -799,10 +1012,10 @@ function drawLaneArrow(){
   ctx.fillStyle='#ffd23e';ctx.strokeStyle='#5c4400';ctx.lineWidth=3;
   ctx.beginPath();
   if(mySide===1){
-    const x=EDGE_P+14+bob;
+    const x=EDGE_P+38+bob;
     ctx.moveTo(x,y-14);ctx.lineTo(x+30,y);ctx.lineTo(x,y+14);ctx.lineTo(x+10,y);
   }else{
-    const x=EDGE_E-14-bob;
+    const x=EDGE_E-38-bob;
     ctx.moveTo(x,y-14);ctx.lineTo(x-30,y);ctx.lineTo(x,y+14);ctx.lineTo(x-10,y);
   }
   ctx.closePath();ctx.fill();ctx.stroke();
@@ -841,12 +1054,10 @@ function drawCastle(side){
   rr(24,90,14,22,6); rr(88,120,14,22,6); rr(30,230,16,24,7);
   flag(35,62,color);flag(97,96,color);
   ctx.restore();
-  const cx=side===1?WALL*0.55:W-WALL*0.55;
-  ctx.textAlign='center';
-  ctx.globalAlpha=dead?0.45:1;
-  ctx.font='22px serif';
-  ctx.fillText(dead?'💀':'🏹',cx,96);
-  ctx.globalAlpha=1;
+  if(dead){
+    ctx.textAlign='center';ctx.font='22px serif';
+    ctx.fillText('💀',side===1?WALL*0.55:W-WALL*0.55,96);
+  }
 }
 function flag(x,topY,color){
   ctx.strokeStyle='#2e3038';ctx.lineWidth=3;
@@ -858,17 +1069,28 @@ function flag(x,topY,color){
 }
 
 // ================= DÖNGÜ / SON =================
-function loop(t){
+// Simülasyon setInterval ile döner: pencere arka plandayken bile oyun akar.
+// (rAF arka planda durur — "zaman tek pencerede akıyor" bug'ının sebebi buydu.)
+let simAcc=0, ticker=null;
+function tick(){
   if(over)return;
-  const dt=Math.min(0.05,(t-last)/1000);last=t;
-  if(MODE!=='guest')update(dt);
-  else{
+  const now=performance.now();
+  let dt=(now-last)/1000;last=now;
+  dt=Math.min(dt,2);                    // uzun duraklamada en fazla 2sn telafi et
+  if(MODE!=='guest'){
+    simAcc+=dt;
+    const STEP=1/30;let n=0;
+    while(simAcc>=STEP&&n<80){update(STEP);simAcc-=STEP;n++;}
+  }else{
     elapsed+=dt;
-    decayProjectiles(dt);              // misafirde de mermiler akıcı uçar
+    decayProjectiles(dt);
     fx=fx.filter(f=>(f.t-=dt)>0);
   }
+}
+function drawLoop(){
+  if(over)return;
   draw();refreshUI();
-  requestAnimationFrame(loop);
+  requestAnimationFrame(drawLoop);
 }
 function hostEnd(){
   let winner;
@@ -883,6 +1105,8 @@ function hostEnd(){
 }
 function endGame(d){
   if(over)return;over=true;
+  if(ticker)clearInterval(ticker);
+  bgDirty=true;   // yıkılan kale görseli için sahneyi yeniden çiz
   const iWon=(d.winner==='P'&&mySide===1)||(d.winner==='E'&&mySide===-1);
   const title=d.winner==='D'?'BERABERE 🤝':(iWon?'ZAFER! 🏆':'YENİLGİ 💀');
   $('endTitle').textContent=title;
@@ -891,7 +1115,7 @@ function endGame(d){
   $('endStats').innerHTML=
     `Senin verdiğin hasar: <b style="color:var(--gold)">${myDmg}</b><br>`+
     `Rakibin verdiği hasar: <b style="color:var(--red)">${foeDmg}</b><br>`+
-    `Senin özellerin: ${myPicks.map(p=>p.em+' '+p.name).join(' · ')}`;
+    `Senin özellerin: ${myPicks.map(p=>p.em+' '+p.name).join(' · ')||'-'}`;
   $('end').style.display='flex';
   draw();refreshUI();
 }
