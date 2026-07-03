@@ -9,22 +9,24 @@
 <style>
   :root{
     --bronze:#8a6d3b; --bronze-l:#c9a35c;
-    --ink:#f3ead2; --dim:#c9bfa4; --blue:#2f6fe0; --red:#e03a2f; --gold:#ffd23e; --mana:#b06ef5;
+    --ink:#f3ead2; --dim:#c9bfa4; --blue:#2f6fe0; --red:#e03a2f; --gold:#ffd23e;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{background:#0e1420;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden;user-select:none}
   h1{font-family:'Cinzel',serif;font-weight:900;letter-spacing:.06em}
-  .screen{display:none;flex-direction:column;align-items:center;gap:12px;height:100%;padding:18px;text-align:center;width:100%;max-width:680px;overflow-y:auto}
+  /* Ekranlar tam genişlik: fare tekerleği kenar boşluklarında da çalışır */
+  .screen{display:none;flex-direction:column;align-items:center;gap:12px;height:100%;padding:18px;text-align:center;width:100%;overflow-y:auto}
   .screen.on{display:flex}
+  .screen>*{width:100%;max-width:680px}
   .screen h1{font-size:clamp(24px,6vw,36px);color:var(--gold);margin-top:6px}
   .screen p{color:var(--dim);font-size:13px;line-height:1.5}
   .ver{font-size:11px;color:var(--dim)}
-  .bigBtn{background:linear-gradient(#43331f,#322514);border:2px solid var(--bronze);border-radius:14px;padding:16px;width:100%;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;transition:border-color .12s}
+  .bigBtn{background:linear-gradient(#43331f,#322514);border:2px solid var(--bronze);border-radius:14px;padding:16px;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;transition:border-color .12s}
   .bigBtn:hover{border-color:var(--gold)}
   .goldBtn{background:var(--gold);color:#1b1408;border:none;border-radius:12px;padding:14px 40px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Cinzel',serif}
   .goldBtn:disabled{opacity:.4}
-  .npool{width:100%;text-align:left}
+  .npool{text-align:left}
   .npool h3{font-size:14px;color:var(--gold);margin:8px 0 6px}
   .pool{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .scard{background:linear-gradient(#43331f,#322514);border:2px solid var(--bronze);border-radius:12px;padding:10px;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .12s, transform .08s}
@@ -32,10 +34,10 @@
   .scard.sel{border-color:var(--gold);background:linear-gradient(#5a4526,#43331f);box-shadow:0 0 8px rgba(255,210,62,.35)}
   .scard b{font-size:14px;display:flex;justify-content:space-between}
   .scard b .c{color:var(--gold)}
-  .scard b .cm{color:var(--mana)}
-  .scard small{color:var(--dim);font-size:11px;line-height:1.35;display:block;margin-top:3px}
+  .scard b .cd{color:#9ad0ff}
+  .scard small{color:var(--dim);font-size:11px;line-height:1.35;display:block;margin-top:3px;font-style:italic}
   #pickInfo{font-size:13px;color:var(--gold)}
-  #roomLink{background:#1b2233;border:2px solid var(--bronze);border-radius:10px;padding:12px;font-size:13px;word-break:break-all;width:100%;color:var(--gold)}
+  #roomLink{background:#1b2233;border:2px solid var(--bronze);border-radius:10px;padding:12px;font-size:13px;word-break:break-all;color:var(--gold)}
 
   #game{display:none;flex-direction:column;height:100%;width:100%;max-width:1020px;position:relative}
   #game.rotated{position:fixed;top:0;left:0;width:100vh;height:100vw;max-width:none;transform:rotate(90deg) translateY(-100%);transform-origin:top left}
@@ -57,15 +59,10 @@
   .card:active{transform:scale(.92)}
   .card .em{font-size:23px;line-height:1.1}
   .card .cost{font-size:10px;color:var(--gold);font-weight:700}
-  .card .cost.mn{color:var(--mana)}
+  .card .cost.cd{color:#9ad0ff}
   .card.dis{opacity:.4;pointer-events:none}
   .card.spec{border-color:#7a5aa0}
-  #energyRow,#manaRow{display:flex;gap:3px;position:absolute;left:0;right:0;padding:0 2px}
-  #energyRow{top:-14px}
-  #manaRow{top:-26px}
-  .pip{flex:1;height:7px;border-radius:4px;background:#1b1207;border:1px solid #4a3a24}
-  #energyRow .pip.on{background:var(--gold);border-color:var(--gold)}
-  #manaRow .pip.on{background:var(--mana);border-color:var(--mana)}
+  #goldRow{position:absolute;top:-22px;left:2px;font-size:15px;font-weight:800;color:var(--gold);text-shadow:0 1px 2px #000}
   #deckWrap{position:relative}
   #spacer{flex:1}
   #arrows{display:flex;gap:12px}
@@ -80,7 +77,7 @@
 
 <div class="screen on" id="menu">
   <h1>KALE SAVAŞI</h1>
-  <p class="ver">v0.7</p>
+  <p class="ver">v0.8</p>
   <p>3 hatlı savaş alanı · çöp adam ordusu · deste kur, kaleyi yık</p>
   <button class="bigBtn" onclick="show('diff')">🤖 Bilgisayara Karşı</button>
   <button class="bigBtn" onclick="setMode('host')">🔗 Oda Kur — Arkadaşınla Oyna</button>
@@ -105,12 +102,13 @@
 
 <div class="screen" id="select">
   <h1>DESTENİ KUR</h1>
-  <p><b>5 temel birim</b> (⚡ enerji) ve <b>2 özel birim</b> (🔮 mana) seç.<br>
-  Mana, ⚡ ile bastığın askerlerin ölümünden gelir: harcanan enerjinin yarısı.</p>
+  <p id="selectInfo"><b>5 temel birim</b> (🪙 altın) ve <b>2 özel birim</b> (⏳ bekleme süreli) seç.</p>
   <div id="pickInfo">Temel: 0/5 · Özel: 0/2</div>
   <div class="npool"><h3>Temel Birimler (5 seç)</h3><div class="pool" id="baseWrap"></div></div>
-  <div class="npool"><h3>Özel Birimler (2 seç)</h3></div>
-  <div id="poolWrap"></div>
+  <div id="specSection">
+    <div class="npool"><h3>Özel Birimler (2 seç)</h3></div>
+    <div id="poolWrap"></div>
+  </div>
   <button class="goldBtn" id="startBtn" disabled>SAVAŞA BAŞLA</button>
   <button class="bigBtn" onclick="show('menu')">← Geri</button>
 </div>
@@ -135,8 +133,7 @@
   </div>
   <div id="bottom">
     <div id="deckWrap">
-      <div id="manaRow"></div>
-      <div id="energyRow"></div>
+      <div id="goldRow">🪙 <span id="goldT">4</span></div>
       <div id="deck"></div>
     </div>
     <div id="spacer"></div>
@@ -155,45 +152,47 @@
 
 <script>
 // ================= BİRİMLER =================
-// arm = zırh (düz çıkarma, min 1) · res: 'en'=⚡ enerji, 'mana'=🔮 mana
-// cav = süvari, anti = süvarilere 2x, shield = kalkanlı, antiShield = kalkanlıya %25 fazla
+// arm = zırh (düz çıkarma, min 1)
+// TİPLER: mounted=Binekli · shield=Kalkanlı · menzilli = rng>60
+// anti: Bineklilere 2x · antiShield: Kalkanlılara +%50 · Binekliler menzillilere +%20
 const BASE_POOL = [
-  {key:'kilic',   name:'Kılıçlı', em:'⚔️', res:'en',   cost:2, hp:60,  dmg:10, arm:3, spd:44, rng:24,  cd:1.0,
-    desc:'Yüksek zırhlı temel piyade. Mızraklıyı 1v1 yener.'},
-  {key:'okcu',    name:'Okçu',    em:'🏹', res:'en',   cost:2, hp:40,  dmg:7,  arm:0, spd:26, rng:280, cd:0.9,
-    desc:'Uzun menzil. Az zırhlıları eritir.'},
-  {key:'mizrakli',name:'Mızraklı',em:'🔱', res:'en',   cost:2, hp:60,  dmg:10, arm:1, spd:40, rng:30,  cd:1.0, anti:true,
-    desc:'Süvarilere 2x hasar. Zırhı az, oka dayanıksız.'},
-  {key:'suvari',  name:'Süvari',  em:'🐎', res:'en',   cost:4, hp:100, dmg:13, arm:3, spd:70, rng:26,  cd:1.0, cav:true,
-    desc:'Hızlı vurucu. 1v1 kılıçlıyı ezer, mızrağa dikkat.'},
-  {key:'tank',    name:'Tank',    em:'🛡️', res:'en',   cost:5, hp:220, dmg:7.5,arm:4, spd:24, rng:26,  cd:1.0, shield:true,
-    desc:'Kalkanlı yürüyen duvar. Gürz onun kabusu.'},
-  {key:'gurzlu',  name:'Gürzlü',  em:'🔨', res:'en',   cost:5, hp:130, dmg:32, arm:2, spd:40, rng:34,  cd:2.0, antiShield:true,
-    desc:'Yavaş ama ezici tek vuruş. Kalkanlılara +%25.'},
-  {key:'buyucu',  name:'Büyücü',  em:'🪄', res:'en',   cost:5, hp:50,  dmg:20, arm:0, spd:24, rng:280, cd:1.0, aoe:45,
-    desc:'Vurduğu yere alan hasarı. Kalabalık ezici.'},
+  {key:'kilic',   name:'Kılıçlı', em:'⚔️', cost:2, hp:60,  dmg:10, arm:3, spd:44, rng:24,  cd:1.0,
+    desc:'Ordunun belkemiği.'},
+  {key:'okcu',    name:'Okçu',    em:'🏹', cost:2, hp:40,  dmg:7,  arm:0, spd:26, rng:280, cd:1.4,
+    desc:'Uzaktan öldürür, yakında ölür.'},
+  {key:'mizrakli',name:'Mızraklı',em:'🔱', cost:2, hp:60,  dmg:10, arm:1, spd:40, rng:30,  cd:1.0, anti:true,
+    desc:'Bineklilerin korkulu rüyası.'},
+  {key:'suvari',  name:'Süvari',  em:'🐎', cost:4, hp:100, dmg:13, arm:3, spd:70, rng:26,  cd:1.0, mounted:true,
+    desc:'Rüzgar gibi gelir, okçuları biçer.'},
+  {key:'tank',    name:'Tank',    em:'🛡️', cost:5, hp:220, dmg:7.5,arm:4, spd:24, rng:26,  cd:1.0, shield:true,
+    desc:'Yürüyen kale kapısı.'},
+  {key:'gurzlu',  name:'Gürzlü',  em:'🔨', cost:5, hp:130, dmg:20, arm:2, spd:40, rng:34,  cd:2.0, antiShield:true,
+    desc:'Kalkan mı? Tanımıyor.'},
+  {key:'buyucu',  name:'Büyücü',  em:'🪄', cost:5, hp:50,  dmg:20, arm:0, spd:24, rng:280, cd:2.5, aoe:45,
+    desc:'Kalabalığa yağan mor ateş.'},
 ];
+// Özel birimler: altın istemez, bekleme süresiyle (cool sn) basılır. Maç başında beklemede başlar.
 const SPECIALS = [
-  {key:'yeniceri', nation:'Osmanlı 🌙',   name:'Yeniçeri',   em:'🌙', res:'mana', cost:6, hp:130, dmg:20, arm:3, spd:46, rng:26,  cd:0.7,
-    desc:'Elit piyade. Yüksek can, hasar ve zırh.'},
-  {key:'humbaraci',nation:'Osmanlı 🌙',   name:'Humbaracı',  em:'💣', res:'mana', cost:7, hp:70,  dmg:32, arm:0, spd:22, rng:200, cd:2.2,
-    desc:'Yavaş ama tek vuruşu zırh bile durduramaz.'},
-  {key:'berserker',nation:'Viking 🪓',    name:'Berserker',  em:'🪓', res:'mana', cost:6, hp:110, dmg:16, arm:1, spd:72, rng:24,  cd:0.6, rage:true,
-    desc:'Canı azaldıkça hasarı 2 katına kadar artar.'},
-  {key:'yagmaci',  nation:'Viking 🪓',    name:'Yağmacı',    em:'⛵', res:'mana', cost:6, hp:85,  dmg:12, arm:1, spd:85, rng:24,  cd:0.8, siege:2,
-    desc:'Çok hızlı. Kaleye 2x hasar vurur.'},
-  {key:'uzunyayci',nation:'Britanya 🎯',  name:'Uzun Yaycı', em:'🎯', res:'mana', cost:6, hp:55,  dmg:8,  arm:0, spd:22, rng:440, cd:0.7,
-    desc:'Devasa menzil, sahanın yarısından vurur.'},
-  {key:'sovalye',  nation:'Britanya 🎯',  name:'Şövalye',    em:'🐴', res:'mana', cost:7, hp:190, dmg:18, arm:4, spd:55, rng:26,  cd:0.9, cav:true,
-    desc:'Zırhlı ağır süvari. Mızrağa dikkat!'},
-  {key:'monk',     nation:'Hindistan 🐘', name:'Monk',       em:'🧘', res:'mana', cost:6, hp:95,  dmg:6,  arm:0, spd:28, rng:120, cd:1.0, heal:14,
-    desc:'Yakınındaki yaralı dostları iyileştirir.'},
-  {key:'fil',      nation:'Hindistan 🐘', name:'Savaş Fili', em:'🐘', res:'mana', cost:8, hp:420, dmg:16, arm:4, spd:18, rng:28,  cd:1.2,
-    desc:'Yürüyen kale. Devasa can ve zırh.'},
-  {key:'suikastci',nation:'Japonya 🥷',   name:'Suikastçı',  em:'🥷', res:'mana', cost:8, hp:65,  dmg:14, arm:0, spd:90, rng:24,  cd:0.45, stealth:true,
-    desc:'İlk vuruşuna dek gizli (vurulamaz). İlk vuruşta hedefin arkasına sıçrar.'},
-  {key:'samuray',  nation:'Japonya 🥷',   name:'Samuray',    em:'⚔️', res:'mana', cost:7, hp:150, dmg:22, arm:2, spd:50, rng:26,  cd:0.8,
-    desc:'Düellocu. Tek hedefe çok yüksek hasar.'},
+  {key:'yeniceri', nation:'Osmanlı 🌙',   name:'Yeniçeri',   em:'🌙', cool:20, hp:130, dmg:20, arm:3, spd:46, rng:26,  cd:0.7,
+    desc:'Osmanlı\'nın gözbebeği elit piyade.'},
+  {key:'humbaraci',nation:'Osmanlı 🌙',   name:'Humbaracı',  em:'💣', cool:20, hp:70,  dmg:32, arm:0, spd:22, rng:200, cd:2.2,
+    desc:'Tek bombayla saha temizler.'},
+  {key:'berserker',nation:'Viking 🪓',    name:'Berserker',  em:'🪓', cool:20, hp:110, dmg:16, arm:1, spd:72, rng:24,  cd:0.6, rage:true,
+    desc:'Kan kaybettikçe çıldırır.'},
+  {key:'yagmaci',  nation:'Viking 🪓',    name:'Yağmacı',    em:'⛵', cool:20, hp:85,  dmg:12, arm:1, spd:85, rng:24,  cd:0.8, siege:2,
+    desc:'Kale duvarları onu durduramaz.'},
+  {key:'uzunyayci',nation:'Britanya 🎯',  name:'Uzun Yaycı', em:'🎯', cool:20, hp:55,  dmg:8,  arm:0, spd:22, rng:440, cd:0.7,
+    desc:'Britanya\'nın efsanevi menzili.'},
+  {key:'sovalye',  nation:'Britanya 🎯',  name:'Şövalye',    em:'🐴', cool:20, hp:190, dmg:18, arm:4, spd:55, rng:26,  cd:0.9, mounted:true,
+    desc:'Zırhlı fırtına.'},
+  {key:'monk',     nation:'Hindistan 🐘', name:'Monk',       em:'🧘', cool:20, hp:95,  dmg:6,  arm:0, spd:28, rng:120, cd:1.0, heal:14,
+    desc:'Hindistan\'ın en iyi şifacıları.'},
+  {key:'fil',      nation:'Hindistan 🐘', name:'Savaş Fili', em:'🐘', cool:20, hp:420, dmg:16, arm:4, spd:18, rng:28,  cd:1.2, mounted:true,
+    desc:'Savaş alanının yürüyen dağı.'},
+  {key:'suikastci',nation:'Japonya 🥷',   name:'Suikastçı',  em:'🥷', cool:20, hp:65,  dmg:14, arm:0, spd:90, rng:24,  cd:0.45, stealth:true,
+    desc:'Gölgeden vurur, gölgeye döner.'},
+  {key:'samuray',  nation:'Japonya 🥷',   name:'Samuray',    em:'⚔️', cool:20, hp:150, dmg:22, arm:2, spd:50, rng:26,  cd:0.8,
+    desc:'Tek kılıç, tek hamle, tek sonuç.'},
 ];
 const ALL_KEYS={};[...BASE_POOL,...SPECIALS].forEach(u=>ALL_KEYS[u.key]=u);
 const SWING=0.32;
@@ -203,9 +202,9 @@ const W=1020, H=480, HORIZON=170;
 const LANES=[225,315,405], LANE_H=90;
 const WALL=132, EDGE_P=WALL, EDGE_E=W-WALL;
 const SPAWN_P=WALL+20, SPAWN_E=W-WALL-20;
-const CASTLE_HP=500, CASTLE_ARM=3;                 // kale zırhı: okçu kaleye az vurur
-const MAX_EN=10, MAX_MANA=10, EN_REGEN=0.65, TIME_LIMIT=180;
-const TOWER={dmg:4, rng:65, cd:0.8};               // kule okçusu: kale önü kısa menzil (2.5 piyade menzili)
+const CASTLE_HP=500, CASTLE_ARM=3;
+const MAX_GOLD=199, GOLD_REGEN=0.65, TIME_LIMIT=180;
+const TOWER={dmg:4, rng:65, cd:0.8};
 const DIFFS={
   cokkolay:{name:'Çok Kolay',t:[2.6,4.2],regen:0.6, smart:0.30},
   kolay:   {name:'Kolay',    t:[1.8,3.0],regen:0.8, smart:0.45},
@@ -216,18 +215,18 @@ const DIFFS={
 
 // ================= DURUM =================
 let MODE='ai', mySide=1, DIFF=DIFFS.orta;
-let peer=null, conn=null, roomId=null;
+let peer=null, conn=null, roomId=null, joinTimeout=null;
 let deckP=[], deckE=[];
 let myBase=[], myPicks=[], enemyPicks=[];
+let coolP=[], coolE=[];                 // özel birim bekleme süreleri (kalan sn)
 let units=[], projectiles=[], fx=[];
 let hpP=CASTLE_HP, hpE=CASTLE_HP, dmgP=0, dmgE=0;
-let enP=4, enE=4, mnP=0, mnE=0;
+let enP=4, enE=4;                       // 🪙 altın
 let selLane=1, timeLeft=TIME_LIMIT, over=false, last=0, elapsed=0;
 let aiTimer=1.5, towerCdP=0, towerCdE=0, twAnimP=0, twAnimE=0, netAcc=0;
 
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 cv.width=W; cv.height=H;
-// arka plan önbelleği: sabit sahne (gökyüzü/deniz/yollar/kaleler) tek sefer çizilir
 const bgCv=document.createElement('canvas');bgCv.width=W;bgCv.height=H;
 const bctx=bgCv.getContext('2d');
 let bgDirty=true;
@@ -235,20 +234,34 @@ const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)$(id).classList.add('on');}
 
 // ================= MOD / AĞ =================
-const urlRoom=new URLSearchParams(location.search).get('room');
-if(urlRoom){MODE='guest';mySide=-1;show('select');$('startBtn').textContent='ODAYA KATIL';}
-function setMode(m){MODE=m;show('select');}
-function setDiff(d){DIFF=DIFFS[d];MODE='ai';show('select');}
-function copyLink(){
-  navigator.clipboard.writeText($('roomLink').textContent).then(()=>{$('waitStatus').textContent='Link kopyalandı ✅ Rakip bekleniyor...';});
-}
+// STUN + ücretsiz TURN relay: katı NAT'larda da bağlantı kurulur
 const PEER_CFG={config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
-  {urls:'stun:global.stun.twilio.com:3478'}
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
 ]}};
+const urlRoom=new URLSearchParams(location.search).get('room');
+function applyMpUI(){
+  // multiplayer: özel birimler şimdilik kapalı
+  const mp=MODE!=='ai';
+  $('specSection').style.display=mp?'none':'';
+  $('selectInfo').innerHTML=mp
+    ?'<b>5 temel birim</b> seç. (Özel birimler multiplayer\'da şimdilik kapalı.)'
+    :'<b>5 temel birim</b> (🪙 altın) ve <b>2 özel birim</b> (⏳ bekleme süreli) seç.';
+  pickRefresh();
+}
+if(urlRoom){MODE='guest';mySide=-1;show('select');$('startBtn').textContent='ODAYA KATIL';}
+function setMode(m){MODE=m;show('select');applyMpUI();}
+function setDiff(d){DIFF=DIFFS[d];MODE='ai';show('select');applyMpUI();}
+function needSpec(){return MODE==='ai'?2:0;}
+function copyLink(){
+  navigator.clipboard.writeText($('roomLink').textContent).then(()=>{$('waitStatus').textContent='Link kopyalandı ✅ Rakip bekleniyor...';});
+}
 function cancelRoom(){
   try{if(peer)peer.destroy();}catch(e){}
+  if(joinTimeout)clearTimeout(joinTimeout);
   peer=null;conn=null;
   show('menu');
 }
@@ -257,17 +270,15 @@ function hostRoom(){
   peer=new Peer(roomId,PEER_CFG);
   show('wait');
   peer.on('open',()=>{$('roomLink').textContent=location.origin+location.pathname+'?room='+roomId;});
-  peer.on('error',e=>{$('waitStatus').textContent='Bağlantı hatası: '+e.type+' — Geri dönüp tekrar dene.';});
+  peer.on('error',e=>{$('waitStatus').textContent='Hata: '+e.type+' — Geri dönüp tekrar dene.';});
   peer.on('connection',c=>{
     conn=c;
+    $('waitStatus').textContent='Rakip bağlandı, maç başlıyor... ⚔️';
     conn.on('data',d=>{
       if(d.t==='join'){
-        conn.send({t:'init',
-          hostBase:myBase.map(p=>p.key),hostPicks:myPicks.map(p=>p.key),
-          guestBase:d.base,guestPicks:d.picks});
-        deckP=[...myBase,...myPicks];
-        deckE=[...d.base.map(k=>ALL_KEYS[k]),...d.picks.map(k=>ALL_KEYS[k])];
-        enemyPicks=d.picks.map(k=>ALL_KEYS[k]);
+        conn.send({t:'init',hostBase:myBase.map(p=>p.key),guestBase:d.base});
+        deckP=[...myBase];
+        deckE=d.base.map(k=>ALL_KEYS[k]);
         startGame();
       }
       if(d.t==='deploy')deploy(-1,d.idx,d.lane);
@@ -276,14 +287,23 @@ function hostRoom(){
   });
 }
 function joinRoom(){
+  $('waitStatus').textContent='Sunucuya bağlanılıyor... (1/3)';
   peer=new Peer(PEER_CFG);
+  joinTimeout=setTimeout(()=>{
+    $('waitStatus').textContent='⚠️ Bağlantı kurulamadı. Oda linki eski olabilir ya da ağ P2P\'yi engelliyor. Geri dönüp tekrar dene.';
+  },20000);
   peer.on('open',()=>{
-    conn=peer.connect(urlRoom);
-    conn.on('open',()=>conn.send({t:'join',base:myBase.map(p=>p.key),picks:myPicks.map(p=>p.key)}));
+    $('waitStatus').textContent='Odaya giriliyor... (2/3)';
+    conn=peer.connect(urlRoom,{reliable:true});
+    conn.on('open',()=>{
+      $('waitStatus').textContent='Odaya girildi, maç başlatılıyor... (3/3)';
+      conn.send({t:'join',base:myBase.map(p=>p.key)});
+    });
     conn.on('data',d=>{
       if(d.t==='init'){
-        deckP=[...d.hostBase.map(k=>ALL_KEYS[k]),...d.hostPicks.map(k=>ALL_KEYS[k])];
-        deckE=[...d.guestBase.map(k=>ALL_KEYS[k]),...d.guestPicks.map(k=>ALL_KEYS[k])];
+        clearTimeout(joinTimeout);
+        deckP=d.hostBase.map(k=>ALL_KEYS[k]);
+        deckE=d.guestBase.map(k=>ALL_KEYS[k]);
         startGame();
       }
       if(d.t==='s')applySnapshot(d);
@@ -291,7 +311,10 @@ function joinRoom(){
     });
     conn.on('close',()=>{if(!over)alert('Bağlantı koptu');});
   });
-  peer.on('error',e=>{alert('Odaya bağlanılamadı: '+e.type);});
+  peer.on('error',e=>{
+    clearTimeout(joinTimeout);
+    $('waitStatus').textContent='⚠️ Odaya bağlanılamadı: '+e.type+'. Host odayı kapatmış olabilir.';
+  });
 }
 function sendSnapshot(){
   if(!conn)return;
@@ -299,12 +322,12 @@ function sendSnapshot(){
     u:units.map(u=>[u.side,u.lane,Math.round(u.x),Math.round(u.hp),u.max,u.def.key,u.moving?1:0,+u.swing.toFixed(2),u.stealth?1:0]),
     pr:projectiles.map(p=>[Math.round(p.x1),Math.round(p.y1),Math.round(p.x2),Math.round(p.y2),+p.t.toFixed(2),+p.dur.toFixed(2),p.kind]),
     hpP:Math.round(hpP),hpE:Math.round(hpE),
-    enP:+enP.toFixed(2),enE:+enE.toFixed(2),mnP:+mnP.toFixed(2),mnE:+mnE.toFixed(2),tl:Math.round(timeLeft)});
+    enP:Math.floor(enP),enE:Math.floor(enE),tl:Math.round(timeLeft)});
 }
 function applySnapshot(d){
   units=d.u.map(a=>({side:a[0],lane:a[1],x:a[2],hp:a[3],max:a[4],def:ALL_KEYS[a[5]],moving:!!a[6],swing:a[7],stealth:!!a[8]}));
   projectiles=d.pr.map(a=>({x1:a[0],y1:a[1],x2:a[2],y2:a[3],t:a[4],dur:a[5],kind:a[6]}));
-  hpP=d.hpP;hpE=d.hpE;enP=d.enP;enE=d.enE;mnP=d.mnP;mnE=d.mnE;timeLeft=d.tl;
+  hpP=d.hpP;hpE=d.hpE;enP=d.enP;enE=d.enE;timeLeft=d.tl;
 }
 
 // ================= KART SEÇİMİ =================
@@ -312,8 +335,7 @@ const baseWrap=$('baseWrap');
 BASE_POOL.forEach(s=>{
   const c=document.createElement('div');
   c.className='scard';
-  const rc=s.res==='mana'?`<span class="cm">🔮${s.cost}</span>`:`<span class="c">⚡${s.cost}</span>`;
-  c.innerHTML=`<b>${s.em} ${s.name} ${rc}</b><small>${s.desc} Zırh: ${s.arm}</small>`;
+  c.innerHTML=`<b>${s.em} ${s.name} <span class="c">🪙${s.cost}</span></b><small>${s.desc}</small>`;
   c.onclick=()=>toggleBase(s,c);
   baseWrap.appendChild(c);
 });
@@ -326,7 +348,7 @@ const poolWrap=$('poolWrap');
   SPECIALS.filter(s=>s.nation===n).forEach(s=>{
     const c=document.createElement('div');
     c.className='scard';
-    c.innerHTML=`<b>${s.em} ${s.name} <span class="cm">🔮${s.cost}</span></b><small>${s.desc} Zırh: ${s.arm}</small>`;
+    c.innerHTML=`<b>${s.em} ${s.name} <span class="cd">⏳${s.cool}s</span></b><small>${s.desc}</small>`;
     c.onclick=()=>togglePick(s,c);
     grid.appendChild(c);
   });
@@ -346,14 +368,15 @@ function togglePick(s,el){
   pickRefresh();
 }
 function pickRefresh(){
-  $('pickInfo').textContent=`Temel: ${myBase.length}/5 · Özel: ${myPicks.length}/2`;
-  $('startBtn').disabled=!(myBase.length===5&&myPicks.length===2);
+  const ns=needSpec();
+  $('pickInfo').textContent=ns?`Temel: ${myBase.length}/5 · Özel: ${myPicks.length}/2`:`Temel: ${myBase.length}/5`;
+  $('startBtn').disabled=!(myBase.length===5&&myPicks.length>=ns);
 }
 $('startBtn').onclick=()=>{
   if(MODE==='ai'){
     const eb=[...BASE_POOL].sort(()=>Math.random()-0.5).slice(0,5);
     enemyPicks=[...SPECIALS].sort(()=>Math.random()-0.5).slice(0,2);
-    deckP=[...myBase,...myPicks];
+    deckP=[...myBase,...myPicks.slice(0,2)];
     deckE=[...eb,...enemyPicks];
     startGame();
   }else if(MODE==='host'){
@@ -361,7 +384,6 @@ $('startBtn').onclick=()=>{
   }else{
     show('wait');
     $('roomLink').textContent='Odaya bağlanılıyor...';
-    $('waitStatus').textContent='';
     joinRoom();
   }
 };
@@ -377,7 +399,10 @@ function startGame(){
   const meBlue=mySide===1;
   $('pName').textContent=(meBlue?'Sen · ':'Rakip · ')+'Mavi';
   $('eName').textContent=(meBlue?'Rakip · ':'Sen · ')+'Kırmızı';
-  buildDeck(); buildPips();
+  // özel birimler beklemede başlar
+  coolP=deckP.slice(5).map(u=>u.cool||0);
+  coolE=deckE.slice(5).map(u=>u.cool||0);
+  buildDeck();
   last=performance.now();
   ticker=setInterval(tick,50);
   requestAnimationFrame(drawLoop);
@@ -393,16 +418,15 @@ window.addEventListener('orientationchange',()=>setTimeout(updateOrientation,150
 // ================= OYUN İÇİ UI =================
 let cardEls=[];
 function myDeck(){return mySide===1?deckP:deckE;}
-function myEn(){return mySide===1?enP:enE;}
-function myMn(){return mySide===1?mnP:mnE;}
+function myGold(){return mySide===1?enP:enE;}
 function buildDeck(){
   const deck=$('deck');
   myDeck().forEach((u,i)=>{
     const c=document.createElement('div');
-    c.className='card'+(u.nation?' spec':'');
-    c.title=u.name+' · Zırh '+u.arm;
-    const mn=u.res==='mana';
-    c.innerHTML=`<div class="em">${u.em}</div><div class="cost${mn?' mn':''}">${mn?'🔮':'⚡'}${u.cost}</div>`;
+    const spec=i>=5;
+    c.className='card'+(spec?' spec':'');
+    c.title=u.name;
+    c.innerHTML=`<div class="em">${u.em}</div><div class="cost${spec?' cd':''}">${spec?'⏳':'🪙'+u.cost}</div>`;
     c.onclick=()=>tryDeploy(i);
     deck.appendChild(c); cardEls.push(c);
   });
@@ -419,25 +443,24 @@ function tryDeploy(idx){
   if(over)return;
   if(MODE==='guest'){
     const u=myDeck()[idx];
-    const pool=u.res==='mana'?myMn():myEn();
-    if(u.cost<=pool&&conn)conn.send({t:'deploy',idx,lane:selLane});
+    if(u&&u.cost<=enE&&conn)conn.send({t:'deploy',idx,lane:selLane});
   }else{
     deploy(1,idx,selLane);
   }
 }
 function moveLane(d){selLane=Math.max(0,Math.min(2,selLane+d));}
-let enPips=[],mnPips=[];
-function buildPips(){
-  for(let i=0;i<MAX_EN;i++){const p=document.createElement('div');p.className='pip';$('energyRow').appendChild(p);enPips.push(p);}
-  for(let i=0;i<MAX_MANA;i++){const p=document.createElement('div');p.className='pip';$('manaRow').appendChild(p);mnPips.push(p);}
-}
 function refreshUI(){
-  const en=myEn(), mn=myMn();
-  enPips.forEach((p,i)=>p.classList.toggle('on',i<Math.floor(en)));
-  mnPips.forEach((p,i)=>p.classList.toggle('on',i<Math.floor(mn)));
+  $('goldT').textContent=Math.floor(myGold());
+  const cool=mySide===1?coolP:coolE;
   cardEls.forEach((c,i)=>{
     const u=myDeck()[i];
-    c.classList.toggle('dis',u.cost>(u.res==='mana'?mn:en));
+    if(i>=5){
+      const rem=cool[i-5]||0;
+      c.querySelector('.cost').textContent=rem>0?'⏳'+Math.ceil(rem)+'s':'✓ Hazır';
+      c.classList.toggle('dis',rem>0);
+    }else{
+      c.classList.toggle('dis',u.cost>myGold());
+    }
   });
   document.querySelector('#hpP .hpfill').style.width=Math.max(0,hpP/CASTLE_HP*100)+'%';
   document.querySelector('#hpE .hpfill').style.width=Math.max(0,hpE/CASTLE_HP*100)+'%';
@@ -468,12 +491,17 @@ function deploy(side,idx,lane){
   const dk=side===1?deckP:deckE;
   const u=dk[idx];
   if(!u||lane<0||lane>2)return false;
-  const isMana=u.res==='mana';
-  const pool=isMana?(side===1?mnP:mnE):(side===1?enP:enE);
-  if(pool<u.cost)return false;
-  if(isMana){if(side===1)mnP-=u.cost;else mnE-=u.cost;}
-  else{if(side===1)enP-=u.cost;else enE-=u.cost;}
-  units.push({side,lane,x:side===1?SPAWN_P:SPAWN_E,hp:u.hp,max:u.hp,def:u,cd:0,moving:false,swing:0,stealth:!!u.stealth});
+  if(idx>=5){
+    // özel: bekleme süresi
+    const arr=side===1?coolP:coolE;
+    if(arr[idx-5]>0)return false;
+    arr[idx-5]=u.cool;
+  }else{
+    const pool=side===1?enP:enE;
+    if(pool<u.cost)return false;
+    if(side===1)enP-=u.cost;else enE-=u.cost;
+  }
+  units.push({side,lane,x:side===1?SPAWN_P:SPAWN_E,hp:u.hp,max:u.hp,def:u,cd:0,moving:false,swing:0,engaged:false,stealth:!!u.stealth});
   return true;
 }
 
@@ -486,36 +514,37 @@ function aiThink(dt){
   const threat=[0,0,0];
   units.forEach(u=>{if(u.side===1)threat[u.lane]++;});
   const lane=Math.random()<DIFF.smart?threat.indexOf(Math.max(...threat)):Math.floor(Math.random()*3);
-  const afford=deckE.map((u,i)=>i).filter(i=>{
-    const u=deckE[i];
-    return u.cost<=(u.res==='mana'?mnE:enE);
-  });
-  if(afford.length===0)return;
-  const manaIdx=afford.filter(i=>deckE[i].res==='mana');
-  if(manaIdx.length&&Math.random()<0.5){
-    deploy(-1,manaIdx[Math.floor(Math.random()*manaIdx.length)],lane);
-  }else{
-    const enIdx=afford.filter(i=>deckE[i].res!=='mana');
-    if(enIdx.length)deploy(-1,enIdx[Math.floor(Math.random()*enIdx.length)],lane);
+  // hazır özel varsa arada kullan
+  const readySpec=[5,6].filter(i=>deckE[i]&&coolE[i-5]<=0);
+  if(readySpec.length&&Math.random()<0.4){
+    deploy(-1,readySpec[Math.floor(Math.random()*readySpec.length)],lane);
+    return;
   }
+  const afford=deckE.map((u,i)=>i).filter(i=>i<5&&deckE[i].cost<=enE);
+  if(afford.length)deploy(-1,afford[Math.floor(Math.random()*afford.length)],lane);
 }
 
 // ================= HASAR =================
 function dmgOf(u,target){
   let d=u.def.dmg;
   if(u.def.rage)d*=1+(1-u.hp/u.max);
-  if(u.def.anti&&target&&target.def.cav)d*=2;
-  if(u.def.antiShield&&target&&target.def.shield)d*=1.25;
-  if(target)d=Math.max(1,d-target.def.arm);
+  if(target){
+    if(u.def.anti&&target.def.mounted)d*=2;            // mızrak: Bineklilere 2x
+    if(u.def.antiShield&&target.def.shield)d*=1.5;     // gürz: Kalkanlılara +%50
+    if(u.def.mounted&&target.def.rng>60)d*=1.2;        // binek: Menzillilere +%20
+    d=Math.max(1,d-target.def.arm);
+  }
   return d;
 }
 
 // ================= GÜNCELLEME (host/ai) =================
 function update(dt){
   elapsed+=dt;
-  const regen=EN_REGEN*(timeLeft<=60?2:1);
-  enP=Math.min(MAX_EN,enP+regen*dt);
-  enE=Math.min(MAX_EN,enE+regen*dt*(MODE==='ai'?DIFF.regen:1));
+  const regen=GOLD_REGEN*(timeLeft<=60?2:1);
+  enP=Math.min(MAX_GOLD,enP+regen*dt);
+  enE=Math.min(MAX_GOLD,enE+regen*dt*(MODE==='ai'?DIFF.regen:1));
+  for(let i=0;i<coolP.length;i++)coolP[i]=Math.max(0,coolP[i]-dt);
+  for(let i=0;i<coolE.length;i++)coolE[i]=Math.max(0,coolE[i]-dt);
   timeLeft-=dt;
   aiThink(dt);
   for(const u of units){
@@ -530,7 +559,8 @@ function update(dt){
         if(ratio<hh){hh=ratio;h=o;}
       }
       if(h){
-        if(u.cd<=0){
+        if(!u.engaged){u.engaged=true;u.cd=u.def.cd;}   // ilk iyileştirme de bekler
+        else if(u.cd<=0){
           h.hp=Math.min(h.max,h.hp+u.def.heal);
           shoot(u.x,LANES[u.lane]-18,h.x,LANES[h.lane]-16,'heal');
           u.swing=SWING;
@@ -541,17 +571,31 @@ function update(dt){
     }
     let target=null,td=1e9;
     for(const o of units){
-      if(o.side===u.side||o.lane!==u.lane||o.stealth)continue;   // gizli birime saldırılamaz
+      if(o.side===u.side||o.lane!==u.lane||o.stealth)continue;
       const d=(o.x-u.x)*u.side;
       if(d>=-6&&d<td){td=d;target=o;}
     }
+    // Büyücü: menzilindeki EN ARKA düşmana öncelik verir
+    if(u.def.aoe){
+      let far=null,fd=-1;
+      for(const o of units){
+        if(o.side===u.side||o.lane!==u.lane||o.stealth)continue;
+        const d=(o.x-u.x)*u.side;
+        if(d>=-6&&d<=u.def.rng&&d>fd){fd=d;far=o;}
+      }
+      if(far){target=far;td=fd;}
+    }
     const castleX=u.side===1?EDGE_E:EDGE_P;
     const castleD=(castleX-u.x)*u.side;
+    // ÇARPIŞMA KURALI: temasta kimse anında vurmaz — herkes kendi vuruş aralığını bekler
     if(target&&td<=u.def.rng){
-      if(u.cd<=0){attack(u,target);u.cd=u.def.cd;}
+      if(!u.engaged){u.engaged=true;u.cd=u.def.cd;}
+      else if(u.cd<=0){attack(u,target);u.cd=u.def.cd;}
     }else if(castleD<=u.def.rng){
-      if(u.cd<=0){hitCastle(u);u.cd=u.def.cd;}
+      if(!u.engaged){u.engaged=true;u.cd=u.def.cd;}
+      else if(u.cd<=0){hitCastle(u);u.cd=u.def.cd;}
     }else{
+      u.engaged=false;
       u.x+=u.def.spd*dt*u.side;
       u.moving=true;
     }
@@ -559,14 +603,6 @@ function update(dt){
   towerCdP=towerShoot(1,towerCdP,dt);
   towerCdE=towerShoot(-1,towerCdE,dt);
   twAnimP=Math.max(0,twAnimP-dt);twAnimE=Math.max(0,twAnimE-dt);
-  // ölüler: sahibi, harcanan ENERJİNİN yarısı kadar mana kazanır (mana birimleri mana üretmez)
-  for(const u of units){
-    if(u.hp<=0&&u.def.res!=='mana'){
-      if(u.side===1)mnP=Math.min(MAX_MANA,mnP+u.def.cost/2);
-      else mnE=Math.min(MAX_MANA,mnE+u.def.cost/2);
-      fx.push({t:0.5,x:u.x,y:LANES[u.lane]-30,txt:'🔮'});
-    }
-  }
   units=units.filter(u=>u.hp>0);
   decayProjectiles(dt);
   fx=fx.filter(f=>(f.t-=dt)>0);
@@ -586,7 +622,6 @@ function shoot(x1,y1,x2,y2,kind){
   const dur=kind==='bomb'?0.55:kind==='heal'?0.3:kind==='magic'?0.4:Math.max(0.14,d/650);
   projectiles.push({x1,y1,x2,y2,t:dur,dur,kind});
 }
-// Kule okçusu: kale önündeki KISA menzile giren her düşmana ateş eder (gizliler hariç)
 function towerShoot(side,cd,dt){
   cd-=dt;
   if(cd>0)return cd;
@@ -608,7 +643,6 @@ function attack(u,t){
   u.swing=SWING;
   const wasStealth=u.stealth;
   if(u.def.aoe){
-    // büyücü: hedef noktasına alan hasarı
     shoot(u.x+u.side*10,LANES[u.lane]-18,t.x,LANES[t.lane]-12,'magic');
     for(const o of units){
       if(o.side===u.side||o.lane!==u.lane||o.stealth)continue;
@@ -623,7 +657,6 @@ function attack(u,t){
       fx.push({t:0.22,x:t.x-u.side*6,y:LANES[t.lane]-16,slash:u.side});
     }
   }
-  // Suikastçı: ilk vuruşta gizlilik bozulur, hedefin arkasına sıçrar
   if(wasStealth){
     u.stealth=false;
     fx.push({t:0.3,x:u.x,y:LANES[u.lane]-20,txt:'💨'});
@@ -635,7 +668,7 @@ function hitCastle(u){
   if(u.stealth){u.stealth=false;fx.push({t:0.3,x:u.x,y:LANES[u.lane]-20,txt:'💨'});}
   let base=u.def.dmg;
   if(u.def.rage)base*=1+(1-u.hp/u.max);
-  const d=Math.max(1,base-CASTLE_ARM)*(u.def.siege||1);   // kale zırhı
+  const d=Math.max(1,base-CASTLE_ARM)*(u.def.siege||1);
   if(u.side===1){hpE-=d;dmgP+=d;}else{hpP-=d;dmgE+=d;}
   const cx=u.side===1?EDGE_E:EDGE_P;
   if(u.def.rng>60){
@@ -657,7 +690,7 @@ function drawStick(u,X,Y){
   ctx.save();
   ctx.translate(X,Y);
   if(u.side===-1)ctx.scale(-1,1);
-  if(u.stealth)ctx.globalAlpha=0.45;               // gizli: yarı saydam
+  if(u.stealth)ctx.globalAlpha=0.45;
   ctx.lineCap='round';
 
   if(k==='fil'){
@@ -787,7 +820,6 @@ function drawStick(u,X,Y){
     ctx.strokeStyle='#7d8494';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(13+push,shY);ctx.lineTo(13+push,shY+12);ctx.stroke();
   }else if(k==='gurzlu'){
-    // gürz: sap + dikenli top, kılıç gibi savrulur
     const a=-0.5-strike*1.9;
     const ax=Math.cos(a)*10, ay=Math.sin(a)*10;
     ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(ax,shY+ay);ctx.stroke();
@@ -802,7 +834,6 @@ function drawStick(u,X,Y){
       ctx.beginPath();ctx.moveTo(gx+Math.cos(sa)*5,gy+Math.sin(sa)*5);ctx.lineTo(gx+Math.cos(sa)*8,gy+Math.sin(sa)*8);ctx.stroke();
     }
   }else if(k==='buyucu'){
-    // büyücü: asa + mor küre + sivri şapka; vuruşta asa kalkar
     const lift=strike*8;
     ctx.beginPath();ctx.moveTo(0,shY);ctx.lineTo(hx,hy-lift);ctx.stroke();
     ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2.5;
@@ -812,7 +843,6 @@ function drawStick(u,X,Y){
     ctx.globalAlpha*=0.5;
     ctx.beginPath();ctx.arc(hx+2,-26+oy-lift,6,0,7);ctx.fill();
     ctx.globalAlpha=u.stealth?0.45:1;
-    // sivri şapka
     ctx.fillStyle=col;ctx.strokeStyle='#1c1f26';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(-6,headY-2);ctx.lineTo(6,headY-2);ctx.lineTo(1,headY-13);ctx.closePath();ctx.fill();ctx.stroke();
   }else if(k==='humbaraci'){
@@ -836,7 +866,6 @@ function drawStick(u,X,Y){
   }
   ctx.restore();
 }
-// kule okçusu: burç üstünde mini çöp adam
 function drawTowerArcher(side){
   const col=side===1?'#2f6fe0':'#d3352a';
   const anim=side===1?twAnimP:twAnimE;
@@ -846,12 +875,12 @@ function drawTowerArcher(side){
   if(side===-1)ctx.scale(-1,1);
   ctx.lineCap='round';
   ctx.strokeStyle=col;ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-9);ctx.stroke();       // gövde
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-9);ctx.stroke();
   ctx.fillStyle=col;
-  ctx.beginPath();ctx.arc(0,-13,3.5,0,7);ctx.fill();                   // kafa
-  ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,-6);ctx.stroke();      // ön kol
+  ctx.beginPath();ctx.arc(0,-13,3.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,-6);ctx.stroke();
   ctx.strokeStyle='#7a4c1e';ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(7,-6,7,-1.25,1.25);ctx.stroke();             // yay
+  ctx.beginPath();ctx.arc(7,-6,7,-1.25,1.25);ctx.stroke();
   ctx.strokeStyle='#ddd';ctx.lineWidth=1.2;
   const pull=strike*5;
   ctx.beginPath();
@@ -864,20 +893,16 @@ function drawTowerArcher(side){
 
 // ================= ÇİZİM =================
 const ROAD_H=78;
-// Sabit sahne: sadece bgDirty olduğunda (başlangıç + kale yıkımı) çizilir
 function renderBG(){
   const main=ctx;ctx=bctx;
   ctx.clearRect(0,0,W,H);
-  // gökyüzü
   const sky=ctx.createLinearGradient(0,0,0,HORIZON);
   sky.addColorStop(0,'#5cb2f5');sky.addColorStop(1,'#a8dcff');
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,HORIZON);
-  // güneş
   ctx.fillStyle='rgba(255,236,160,.45)';
   ctx.beginPath();ctx.arc(W/2,54,34,0,7);ctx.fill();
   ctx.fillStyle='#ffe9a0';
   ctx.beginPath();ctx.arc(W/2,54,22,0,7);ctx.fill();
-  // deniz
   const SEA_TOP=88;
   const sea=ctx.createLinearGradient(0,SEA_TOP,0,HORIZON-14);
   sea.addColorStop(0,'#2e86c8');sea.addColorStop(1,'#5db4e6');
@@ -889,11 +914,9 @@ function renderBG(){
       ctx.beginPath();ctx.moveTo(x+6,wy);ctx.quadraticCurveTo(x+20,wy-4,x+34,wy);ctx.stroke();
     }
   }
-  // kumsal
   ctx.fillStyle='#ecd9a0';ctx.fillRect(0,HORIZON-14,W,22);
   ctx.fillStyle='#dcc488';ctx.fillRect(0,HORIZON-14,W,4);
   ctx.fillStyle='#59a83d';ctx.fillRect(0,HORIZON+8,W,H-HORIZON-8);
-  // taş yollar
   LANES.forEach(ly=>{
     const top=ly-ROAD_H/2;
     ctx.fillStyle='#a49a82';
@@ -917,7 +940,6 @@ function renderBG(){
 function draw(){
   if(bgDirty){renderBG();bgDirty=false;}
   ctx.drawImage(bgCv,0,0);
-  // seçili hat: aydınlatma + kesikli altın çerçeve
   if(!over){
     const ly=LANES[selLane];
     ctx.fillStyle='rgba(255,255,255,.10)';
@@ -928,7 +950,6 @@ function draw(){
     ctx.setLineDash([]);
   }
   drawTowerArcher(1);drawTowerArcher(-1);
-  // hat numaraları: iki uçta, büyük ve konturlu (erişilebilirlik)
   ctx.font='bold 24px system-ui';ctx.textAlign='center';
   LANES.forEach((ly,i)=>{
     ctx.lineWidth=4;ctx.strokeStyle='#000';
@@ -957,7 +978,6 @@ function draw(){
       const p=1-f.t/0.22;
       ctx.beginPath();ctx.arc(f.x,f.y,10+p*6,-1.4*f.slash,1.1*f.slash,f.slash<0);ctx.stroke();
     }else if(f.ring){
-      // büyü patlaması: genişleyen mor halka
       const p=1-f.t/0.4;
       ctx.strokeStyle='#b06ef5';ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(f.x,f.y,8+p*38,0,7);ctx.stroke();
@@ -1069,14 +1089,12 @@ function flag(x,topY,color){
 }
 
 // ================= DÖNGÜ / SON =================
-// Simülasyon setInterval ile döner: pencere arka plandayken bile oyun akar.
-// (rAF arka planda durur — "zaman tek pencerede akıyor" bug'ının sebebi buydu.)
 let simAcc=0, ticker=null;
 function tick(){
   if(over)return;
   const now=performance.now();
   let dt=(now-last)/1000;last=now;
-  dt=Math.min(dt,2);                    // uzun duraklamada en fazla 2sn telafi et
+  dt=Math.min(dt,2);
   if(MODE!=='guest'){
     simAcc+=dt;
     const STEP=1/30;let n=0;
@@ -1106,7 +1124,7 @@ function hostEnd(){
 function endGame(d){
   if(over)return;over=true;
   if(ticker)clearInterval(ticker);
-  bgDirty=true;   // yıkılan kale görseli için sahneyi yeniden çiz
+  bgDirty=true;
   const iWon=(d.winner==='P'&&mySide===1)||(d.winner==='E'&&mySide===-1);
   const title=d.winner==='D'?'BERABERE 🤝':(iWon?'ZAFER! 🏆':'YENİLGİ 💀');
   $('endTitle').textContent=title;
@@ -1114,8 +1132,8 @@ function endGame(d){
   const myDmg=mySide===1?d.dmgP:d.dmgE, foeDmg=mySide===1?d.dmgE:d.dmgP;
   $('endStats').innerHTML=
     `Senin verdiğin hasar: <b style="color:var(--gold)">${myDmg}</b><br>`+
-    `Rakibin verdiği hasar: <b style="color:var(--red)">${foeDmg}</b><br>`+
-    `Senin özellerin: ${myPicks.map(p=>p.em+' '+p.name).join(' · ')||'-'}`;
+    `Rakibin verdiği hasar: <b style="color:var(--red)">${foeDmg}</b>`+
+    (myPicks.length?`<br>Senin özellerin: ${myPicks.map(p=>p.em+' '+p.name).join(' · ')}`:'');
   $('end').style.display='flex';
   draw();refreshUI();
 }
